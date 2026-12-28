@@ -1,0 +1,7 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/learnup_icon_ground" />
+    <foreground>
+        <inset android:drawable="@drawable/learnup_brand"
+            android:inset="14%" />
+    </foreground>
+</adaptive-icon>

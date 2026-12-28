@@ -1,0 +1,11 @@
+<resources>
+    <style name="BaseAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/learnup_canvas</item>
+        <item name="android:navigationBarColor">@color/learnup_ink</item>
+        <item name="android:colorAccent">@color/learnup_accent</item>
+        <item name="android:windowBackground">@color/learnup_canvas</item>
+    </style>
+    <style name="AppTheme" parent="BaseAppTheme"/>
+</resources>

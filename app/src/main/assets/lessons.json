@@ -1,0 +1,67 @@
+[
+  {
+    "id":"excel","category":"FUNDAMENTOS","title":"Fórmulas do Excel","summary":"Revise referências, buscas e conferência de totais.","minutes":12,
+    "sections":[
+      {"heading":"Referência que acompanha a linha","body":"Ao copiar =B2*C2 para baixo, o Excel ajusta as referências relativas para =B3*C3. Isso serve quando cada pedido tem sua própria quantidade e preço."},
+      {"heading":"Valor que deve ficar fixo","body":"Se a alíquota está em F1, use =B2*C2*$F$1. Os sinais de dólar fixam coluna e linha. Copie para baixo e confira se a fórmula ainda aponta para F1."},
+      {"heading":"Confira a origem do total","body":"Some apenas as linhas válidas. Se a chave de um pedido aparece duas vezes numa base em que deveria ser única, confira a origem antes de remover ou agregar. Uma busca que traz só a primeira ocorrência pode ocultar a duplicata."}
+    ],
+    "questions":[
+      {"prompt":"A fórmula =B2*$F$1 foi copiada para a linha 3. Como ela fica?","options":["=B3*$F$1","=B3*$F$2","=B2*$F$1"],"answer":0,"explanation":"B2 é uma referência relativa. $F$1 preserva coluna e linha durante a cópia."},
+      {"prompt":"O total do relatório aumentou depois de juntar duas planilhas. Qual é a primeira verificação?","options":["Trocar todas as fórmulas por valores","Procurar pedidos duplicados na chave da junção","Formatar a coluna como moeda"],"answer":1,"explanation":"Uma junção com mais de uma linha correspondente pode multiplicar pedidos. Compare as contagens por chave antes e depois."}
+    ],
+    "related":["scripts","sap"]
+  },
+  {
+    "id":"scripts","category":"AUTOMAÇÃO","title":"Scripts e macros no Excel","summary":"Prepare um relatório que pode ser processado duas vezes.","minutes":16,
+    "sections":[
+      {"heading":"Separe entrada, regra e saída","body":"Uma macro VBA ou um Office Script pode ler uma tabela, normalizar as linhas e gravar um resumo. Localize os campos pelos cabeçalhos quando a ordem das colunas puder variar."},
+      {"heading":"Repita sem duplicar","body":"Se cada pedido deve aparecer uma vez, use o identificador como chave. Atualize os registros existentes ou reconstrua a saída a partir da entrada original. Acrescentar todas as linhas ao final a cada execução duplica dados."},
+      {"heading":"Teste o que pode dar errado","body":"Use entradas com chave vazia, duplicata e cabeçalho ausente. Confira a contagem, o total e as linhas rejeitadas. A interface entre script e planilha muda entre VBA e Office Scripts, mas esses testes continuam úteis."}
+    ],
+    "questions":[
+      {"prompt":"A macro importou 20 pedidos e depois importou o mesmo arquivo. A saída passou a ter 40. Qual correção atende à regra de um registro por pedido?","options":["Ordenar o resultado após a cópia","Atualizar pela chave do pedido ou reconstruir a saída","Executar a macro sempre à meia-noite"],"answer":1,"explanation":"Use uma chave estável para que repetir a importação não acrescente cópias."},
+      {"prompt":"O relatório mudou a ordem das colunas. Qual abordagem reduz o risco de ler o campo errado?","options":["Localizar as colunas pelo cabeçalho validado","Usar sempre a quarta coluna","Ignorar a primeira linha"],"answer":0,"explanation":"Localizar pela identificação do campo funciona após uma reordenação. Uma coluna obrigatória ausente deve interromper o processamento."}
+    ],
+    "related":["excel","sap","projeto"]
+  },
+  {
+    "id":"sap","category":"INTEGRAÇÃO","title":"SAP com Excel","summary":"Consolide exportações e confira o resultado com o SAP.","minutes":14,
+    "sections":[
+      {"heading":"Fixe o recorte da extração","body":"Registre período, centro e filtros usados no SAP. Relatórios com filtros diferentes podem apresentar totais diferentes mesmo quando a rotina de importação está correta."},
+      {"heading":"Valide antes de consolidar","body":"Confira cabeçalhos, data e chave. Preserve zeros à esquerda de identificadores e trate valores como números usando a configuração correta de separadores."},
+      {"heading":"Reconcilie com o relatório","body":"Compare contagem e total por período antes e depois da consolidação. A exportação de arquivo permite praticar sem acesso ao sistema. Quando o ambiente oferecer SAP GUI Scripting ou interface autorizada, a extração também pode ser automatizada."}
+    ],
+    "questions":[
+      {"prompt":"Um identificador 000123 veio no CSV e virou 123 ao importar. Como preservar a chave original?","options":["Importar a coluna como texto","Aplicar formato de moeda","Multiplicar o campo por 100"],"answer":0,"explanation":"Identificador não é medida. Como texto, os zeros originais permanecem disponíveis para conferir e cruzar os dados."},
+      {"prompt":"Dois totais de relatórios divergem. Qual informação comparar antes de alterar a automação?","options":["Somente a cor da tabela","Filtros, período e quantidade de registros de origem","A extensão do arquivo"],"answer":1,"explanation":"Filtros e períodos diferentes mudam os registros de origem. Confirme a equivalência das extrações antes de investigar a transformação."}
+    ],
+    "related":["excel","scripts","projeto"]
+  },
+  {
+    "id":"api","category":"INTEGRAÇÃO","title":"API para Power BI","summary":"Colete todas as páginas e confira os indicadores.","minutes":18,
+    "sections":[
+      {"heading":"Leia a resposta completa","body":"Uma resposta JSON pode incluir os registros e um cursor para a próxima página. Siga o contrato documentado da API até parar a paginação. Uma resposta HTTP bem-sucedida corresponde à página consultada."},
+      {"heading":"Prepare os dados no Power Query","body":"Expanda os campos esperados, aplique os tipos corretos e verifique a chave. Em coletas repetidas, deduplique pelo identificador conforme as regras do conjunto de dados."},
+      {"heading":"Confira o painel","body":"Compare a contagem coletada com a referência da origem e inspecione amostras. Após publicar, verifique credenciais e histórico de atualização do conjunto de dados. Respeite os limites de requisições definidos pela API."}
+    ],
+    "questions":[
+      {"prompt":"A primeira resposta traz 20 pedidos e um cursor de próxima página. O que fazer antes de calcular o total?","options":["Publicar os 20 como conjunto completo","Consultar as páginas restantes até o contrato indicar o fim","Repetir a primeira consulta sem alterar o cursor"],"answer":1,"explanation":"O cursor aponta para a continuação. Ignorá-lo produz um conjunto parcial que pode distorcer os indicadores."},
+      {"prompt":"A API retorna HTTP 429. Qual é a conduta apropriada?","options":["Aumentar a frequência das chamadas","Esquecer as páginas já coletadas","Respeitar o limite e seguir a política de espera da API"],"answer":2,"explanation":"429 indica limite de requisições. Observe a documentação do serviço e, quando presente, o cabeçalho Retry-After."}
+    ],
+    "related":["scripts","projeto"]
+  },
+  {
+    "id":"projeto","category":"CASO APLICADO","title":"Relatório integrado de pedidos","summary":"Combine extração, preparação e conferência do painel.","minutes":20,
+    "sections":[
+      {"heading":"O cenário","body":"O SAP fornece os valores faturados e uma API fornece o status dos mesmos pedidos. Um segundo relatório atualiza os status sem alterar o valor faturado. O painel precisa mostrar um pedido por identificador."},
+      {"heading":"Monte a rotina","body":"Guarde a extração bruta. Valide as chaves, colete todas as páginas e prepare uma tabela consolidada. Faça a junção com base no identificador preservado."},
+      {"heading":"Valide a saída","body":"Compare o total faturado com o SAP e a contagem de pedidos com a origem. Procure chaves sem correspondência e teste o mesmo lote duas vezes."}
+    ],
+    "questions":[
+      {"prompt":"A junção passou de 80 para 86 linhas. Qual o melhor primeiro diagnóstico?","options":["Conferir se cada lado tem uma linha por chave, ou se a relação esperada é de um para muitos","Alterar o gráfico para uma tabela","Apagar as seis últimas linhas"],"answer":0,"explanation":"O aumento pode vir da cardinalidade da junção. Identifique quais chaves multiplicaram antes de mudar a regra."},
+      {"prompt":"O painel foi atualizado. Qual evidência sustenta a qualidade do resultado?","options":["O painel abriu sem erro","Os nomes das abas foram mantidos","Totais e contagens reconciliados e amostras rastreadas até a origem"],"answer":2,"explanation":"A reconciliação e os testes em amostras mostram se o resultado corresponde aos dados de origem."}
+    ],
+    "related":["sap","api","scripts"]
+  }
+]
