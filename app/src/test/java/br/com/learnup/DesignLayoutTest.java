@@ -22,7 +22,7 @@ import java.io.FileOutputStream;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "w360dp-h800dp-port-mdpi")
+@Config(sdk = 33, qualifiers = "w360dp-h800dp-port-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class DesignLayoutTest {
     @Test public void packagesRasterBrandAndKeepsNavigationAndStudyVisible() throws Exception {

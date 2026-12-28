@@ -24,8 +24,8 @@ abstract class ClassicScreen extends Activity {
 
     final LinearLayout page() {
         if (body == null) {
-            body = Typeface.createFromAsset(getAssets(), "fonts/dm_sans.ttf");
-            title = Typeface.createFromAsset(getAssets(), "fonts/instrument_serif.ttf");
+            body = StudyTypeface.body(this, 430, Typeface.DEFAULT);
+            title = StudyTypeface.title(this);
         }
         LinearLayout root = column();
         root.setBackgroundColor(PAPER);

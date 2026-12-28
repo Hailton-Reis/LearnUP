@@ -23,7 +23,7 @@ import java.util.zip.ZipFile;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
+@Config(sdk = 33)
 public class StudyFlowTest {
     private Context context;
 

@@ -34,6 +34,13 @@ final class StudyStore {
         try (InputStream input = context.getAssets().open("lessons.json")) {
             bundled = new JSONArray(new String(readAsset(input), StandardCharsets.UTF_8));
         }
+        if (bundled.length() == 0) throw new JSONException("Empty study library");
+        Set<String> bundledIds = new HashSet<>();
+        for (int i = 0; i < bundled.length(); i++) {
+            JSONObject lesson = bundled.getJSONObject(i);
+            validateLesson(lesson);
+            if (!bundledIds.add(lesson.getString("id"))) throw new JSONException("Duplicate lesson");
+        }
         try {
             state = new JSONObject(new String(file.readFully(), StandardCharsets.UTF_8));
             validateSnapshot(state);

@@ -78,16 +78,17 @@ public final class PracticeActivity extends ClassicScreen {
             try (var output = getContentResolver().openOutputStream(document, "wt")) {
                 if (output == null) throw new IOException("No document stream");
                 PracticeKit.copyWorkbook(this, output);
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    new AlertDialog.Builder(this).setTitle("Planilha salva")
-                        .setNegativeButton("Continuar", null)
-                        .setPositiveButton("Abrir arquivo", (dialog, which) -> openDocument(document))
-                        .show();
-                });
             } catch (IOException | SecurityException error) {
                 runOnUiThread(() -> Toast.makeText(this, "Não foi possível salvar a planilha.", Toast.LENGTH_LONG).show());
+                return;
             }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(this).setTitle("Planilha salva")
+                    .setNegativeButton("Continuar", null)
+                    .setPositiveButton("Abrir arquivo", (dialog, which) -> openDocument(document))
+                    .show();
+            });
         }, "learnup-workbook").start();
     }
 

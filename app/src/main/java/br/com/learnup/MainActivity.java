@@ -4,7 +4,6 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.IntentSender;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -16,13 +15,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -30,16 +26,11 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.content.FileProvider;
 
-import com.google.android.gms.auth.api.identity.AuthorizationRequest;
-import com.google.android.gms.auth.api.identity.Identity;
-import com.google.android.gms.common.api.Scope;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.File;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -57,10 +48,8 @@ public final class MainActivity extends Activity {
     private static final int ON_DARK = 0xFFDBEEE1;
     private static final int CLAY = 0xFF9B4029;
     private static final int PEACH = 0xFFFCECE3;
-    private static final int DRIVE = 611;
-    private static final int GEMINI = 612;
-    private static final int INSTALL = 613;
     private static final int PROGRESS = 615;
+    private static final int EXPORT_DIAGNOSTICS = 618;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     private StudyStore store;
@@ -80,12 +69,8 @@ public final class MainActivity extends Activity {
     private int chosen = -1;
     private JSONArray answers;
     private String status = "";
-    private String generationSubject;
-    private String project;
-    private String model;
     private boolean busy;
     private boolean attemptedSave;
-    private File pendingApk;
     private int simulatedPages;
     private int simulatedRows;
     private int simulatedRuns;
@@ -96,11 +81,9 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedState) {
         super.onCreate(savedState);
         setTitle("LearnUp");
-        bodyFont = new Typeface.Builder(getAssets(), "fonts/dm_sans.ttf")
-            .setFontVariationSettings("'wght' 430").build();
-        emphasisFont = new Typeface.Builder(getAssets(), "fonts/dm_sans.ttf")
-            .setFontVariationSettings("'wght' 680").build();
-        titleFont = Typeface.createFromAsset(getAssets(), "fonts/instrument_serif.ttf");
+        bodyFont = StudyTypeface.body(this, 430, Typeface.DEFAULT);
+        emphasisFont = StudyTypeface.body(this, 680, Typeface.DEFAULT_BOLD);
+        titleFont = StudyTypeface.title(this);
         settings = getSharedPreferences("settings", MODE_PRIVATE);
         diagnostics = new Diagnostics(this);
         try {
@@ -402,9 +385,6 @@ public final class MainActivity extends Activity {
             return;
         }
         for (JSONObject item : store.lessons()) lessonCard(item);
-        if (BuildConfig.GOOGLE_ENABLED) {
-            action(content, "Criar módulo com Gemini", this::generationDialog, INK, WHITE);
-        }
     }
 
     private void lessonCard(JSONObject item) {
@@ -724,15 +704,12 @@ public final class MainActivity extends Activity {
             15, MUTED, false);
         text(storage, "O ZIP reúne a versão do app e eventos técnicos. Não inclui materiais, perguntas, contas ou credenciais.",
             14, MUTED, false);
-        action(storage, "Exportar relatório técnico", () -> run("diagnostics", "Gerando relatório…",
-            () -> diagnostics.export(!healthy, store == null ? 0 : store.lessons().size(),
-                store == null ? 0 : store.attempts().size()),
-            file -> share(file, "application/zip")), SOFT, INK);
+        action(storage, "Exportar relatório técnico", this::chooseReportDestination, SOFT, INK);
         if (!healthy) {
             if (store != null && store.hasPrevious()) {
                 action(storage, "Recuperar cópia local anterior", () -> new AlertDialog.Builder(this)
                     .setTitle("Restaurar cópia anterior?")
-                    .setMessage("O LearnUp validará a cópia e guardará o arquivo atual antes da troca. Alterações feitas depois da cópia podem precisar ser recuperadas por sincronização.")
+                    .setMessage("O LearnUp validará a cópia e guardará o arquivo atual antes da troca. A cópia anterior pode ter menos tentativas registradas.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Restaurar", (dialog, which) -> run("recovery", "Validando a cópia…",
                         () -> {
@@ -745,121 +722,42 @@ public final class MainActivity extends Activity {
             }
         }
 
-        if (healthy && BuildConfig.GOOGLE_ENABLED) googleSettings();
+        LinearLayout info = panel(content, WHITE, LINE);
+        headline(info, "Versão instalada", 23, INK);
+        text(info, "LearnUp " + BuildConfig.VERSION_NAME, 15, MUTED, false);
+        text(info, "O estudo está disponível offline. Baixe as novas versões manualmente.", 14, MUTED, false);
+    }
 
-        LinearLayout update = panel(content, WHITE, LINE);
-        headline(update, "Atualizações", 23, INK);
-        text(update, "LearnUp " + BuildConfig.VERSION_NAME, 15, MUTED, false);
-        boolean beta = settings.getBoolean("experimental", true);
-        action(update, beta ? "Canal beta ativado" : "Somente versões estáveis", () -> {
-            settings.edit().putBoolean("experimental", !beta).apply();
-            render();
-        }, SOFT, INK);
-        if (BuildConfig.RELEASE_REPO.isEmpty()) {
-            text(update, "A origem das versões será configurada na distribuição oficial.", 14, MUTED, false);
-        } else {
-            action(update, "Verificar atualizações", () -> run("update", "Consultando versões…",
-                () -> Releases.check(beta), this::presentUpdate), SOFT, INK);
+    private void chooseReportDestination() {
+        if (busy) return;
+        try {
+            var intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/zip")
+                .putExtra(Intent.EXTRA_TITLE, "LearnUp-diagnostico.zip");
+            startActivityForResult(intent, EXPORT_DIAGNOSTICS);
+        } catch (android.content.ActivityNotFoundException error) {
+            report("diagnostics", error);
         }
     }
 
-    private void googleSettings() {
-        LinearLayout sync = panel(content, WHITE, LINE);
-        headline(sync, "Sincronização", 23, INK);
-        String last = settings.getString("lastSync", "");
-        text(sync, last.isEmpty() ? "Use a pasta privada do LearnUp no seu Google Drive para transferir módulos e progresso."
-            : "Última sincronização: " + last, 15, MUTED, false);
-        action(sync, "Sincronizar com Google Drive", this::syncConsent, SOFT, INK);
-
-        LinearLayout gemini = panel(content, WHITE, LINE);
-        headline(gemini, "Gemini", 23, INK);
-        text(gemini, "Gere um módulo a partir de um assunto usando um projeto Google seu.", 15, MUTED, false);
-        action(gemini, "Criar módulo", this::generationDialog, SOFT, INK);
-    }
-
-    private void syncConsent() {
-        new AlertDialog.Builder(this).setTitle("Sincronizar a biblioteca")
-            .setMessage("O LearnUp enviará módulos pessoais, pontos de leitura e tentativas à pasta privada do aplicativo na conta que você autorizar. Nesta versão, o primeiro vínculo fica associado à biblioteca local.")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Autorizar Google Drive", (dialog, which) -> authorize(DRIVE)).show();
-    }
-
-    private void generationDialog() {
-        if (store == null || store.recovery || busy) return;
-        LinearLayout form = column();
-        form.setPadding(dp(20), 0, dp(20), 0);
-        EditText subject = field(form, "Assunto do módulo", "");
-        EditText projectId = field(form, "ID do projeto Google Cloud", settings.getString("googleProject", ""));
-        EditText modelId = field(form, "Modelo Gemini", settings.getString("geminiModel", "gemini-2.5-flash"));
-        text(form, "O assunto será enviado ao Google. Use temas gerais ou exemplos fictícios.",
-            13, MUTED, false);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Criar módulo com Gemini")
-            .setView(form).setNegativeButton("Cancelar", null)
-            .setPositiveButton("Autorizar e gerar", null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-            String topic = subject.getText().toString().trim();
-            String pid = projectId.getText().toString().trim();
-            String mid = modelId.getText().toString().trim();
-            if (topic.length() < 4 || topic.length() > 160) {
-                subject.setError("Use de 4 a 160 caracteres");
-                return;
+    private void writeReport(Uri destination) {
+        run("diagnostics", "Salvando relatório…", () -> {
+            var file = diagnostics.export(store == null || store.recovery,
+                store == null ? 0 : store.lessons().size(),
+                store == null ? 0 : store.attempts().size());
+            try (var input = new java.io.FileInputStream(file);
+                 var output = getContentResolver().openOutputStream(destination, "wt")) {
+                if (output == null) throw new java.io.IOException("No document stream");
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
             }
-            if (!pid.matches("[a-z][a-z0-9-]{4,28}[a-z0-9]")) {
-                projectId.setError("Digite um ID de projeto válido");
-                return;
-            }
-            if (!mid.matches("gemini-[a-zA-Z0-9.-]{2,75}")) {
-                modelId.setError("Digite um modelo Gemini válido");
-                return;
-            }
-            generationSubject = topic;
-            project = pid;
-            model = mid;
-            settings.edit().putString("googleProject", pid).putString("geminiModel", mid).apply();
-            dialog.dismiss();
-            go("tools");
-            authorize(GEMINI);
-        }));
-        dialog.show();
-    }
-
-    private EditText field(LinearLayout layout, String hint, String value) {
-        EditText field = new EditText(this);
-        field.setTypeface(bodyFont);
-        field.setHint(hint);
-        field.setText(value);
-        field.setTextSize(16);
-        field.setSingleLine(true);
-        field.setInputType(InputType.TYPE_CLASS_TEXT);
-        layout.addView(field, new LinearLayout.LayoutParams(-1, -2));
-        return field;
-    }
-
-    private void authorize(int request) {
-        if (busy) return;
-        busy = true;
-        List<Scope> scopes = request == DRIVE ? java.util.Collections.singletonList(new Scope(Network.DRIVE_SCOPE))
-            : java.util.Arrays.asList(new Scope(Network.CLOUD_SCOPE), new Scope(Network.GEMINI_SCOPE));
-        var options = AuthorizationRequest.builder().setRequestedScopes(scopes).build();
-        Identity.getAuthorizationClient(this).authorize(options)
-            .addOnSuccessListener(result -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (result.hasResolution()) {
-                    try {
-                        startIntentSenderForResult(result.getPendingIntent().getIntentSender(),
-                            request, null, 0, 0, 0);
-                    } catch (IntentSender.SendIntentException error) {
-                        busy = false;
-                        report("authorization", error);
-                    }
-                } else {
-                    busy = false;
-                    connect(request, result.getAccessToken());
-                }
-            }).addOnFailureListener(error -> {
-                busy = false;
-                report("authorization", error);
-            });
+            return true;
+        }, saved -> {
+            status = "Relatório técnico salvo.";
+            render();
+        });
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -876,61 +774,8 @@ public final class MainActivity extends Activity {
             }
             return;
         }
-        if (request == INSTALL) {
-            File apk = pendingApk;
-            pendingApk = null;
-            if (apk != null && getPackageManager().canRequestPackageInstalls()) install(apk);
-            return;
-        }
-        if (request != DRIVE && request != GEMINI) return;
-        busy = false;
-        if (result != RESULT_OK || data == null) {
-            status = "Autorização cancelada.";
-            render();
-            return;
-        }
-        try {
-            connect(request, Identity.getAuthorizationClient(this)
-                .getAuthorizationResultFromIntent(data).getAccessToken());
-        } catch (Exception error) {
-            report("authorization", error);
-        }
-    }
-
-    private void connect(int request, String token) {
-        if (token == null || token.isEmpty()) {
-            status = "O Google não retornou autorização.";
-            render();
-            return;
-        }
-        if (request == DRIVE) {
-            run("sync", "Sincronizando biblioteca e progresso…", () -> {
-                String permissionId = Network.account(token);
-                String bound = settings.getString("driveAccount", null);
-                if (bound != null && !bound.equals(permissionId)) throw new SecurityException("account changed");
-                if (bound == null && !settings.edit().putString("driveAccount", permissionId).commit()) {
-                    throw new java.io.IOException("account binding");
-                }
-                Network.sync(store, token);
-                return java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
-            }, date -> {
-                settings.edit().putString("lastSync", date).apply();
-                status = "Sincronização concluída.";
-                render();
-            });
-        } else if (generationSubject != null) {
-            String subject = generationSubject;
-            generationSubject = null;
-            String quotaProject = project;
-            String selectedModel = model;
-            run("gemini", "Gerando e revisando o módulo…", () -> {
-                JSONObject lesson = Network.generate(subject, token, quotaProject, selectedModel);
-                store.publish(lesson);
-                return lesson;
-            }, this::open);
-        } else {
-            status = "Retome a geração e informe novamente o assunto.";
-            render();
+        if (request == EXPORT_DIAGNOSTICS && result == RESULT_OK && data != null && data.getData() != null) {
+            writeReport(data.getData());
         }
     }
 
@@ -960,75 +805,15 @@ public final class MainActivity extends Activity {
     }
 
     private void report(String component, Exception error) {
-        String reason;
-        if (error instanceof Network.RequestFailure failure) {
-            diagnostics.event(component, "http_" + failure.code);
-            if (component.equals("update")) {
-                reason = switch (failure.code) {
-                    case 404 -> "O canal GitHub ainda não está disponível. O estudo offline segue disponível.";
-                    case 403, 429 -> "O GitHub limitou as consultas. Tente novamente mais tarde.";
-                    default -> "O GitHub respondeu com erro HTTP " + failure.code + ".";
-                };
-            } else reason = switch (failure.code) {
-                case 401, 403 -> "A autorização ou o projeto Google não permitiu a operação. Confira as permissões e a API.";
-                case 429 -> "A cota do serviço foi atingida. Tente novamente mais tarde.";
-                default -> "O serviço respondeu com erro HTTP " + failure.code + ".";
-            };
-        } else {
-            diagnostics.event(component, error.getClass().getSimpleName());
-            reason = switch (component) {
-                case "gemini" -> "A geração ou a revisão falhou. Nenhum módulo foi publicado.";
-                case "sync" -> error instanceof SecurityException
-                    ? "Autorize a conta já vinculada a esta biblioteca."
-                    : "A sincronização não terminou. Tente novamente com conexão.";
-                case "reading", "study" -> "Não foi possível salvar. Verifique o armazenamento e tente novamente.";
-                case "authorization" -> "Não foi possível autorizar no Google. Confira a configuração do aplicativo e os serviços do Google Play.";
-                case "update" -> "Não foi possível verificar o pacote ou consultar as versões.";
-                default -> "A operação não pôde ser concluída.";
-            };
-        }
+        diagnostics.event(component, error.getClass().getSimpleName());
+        String reason = switch (component) {
+            case "reading", "study" -> "Não foi possível salvar. Verifique o armazenamento e tente novamente.";
+            case "diagnostics" -> "Não foi possível salvar o relatório técnico.";
+            default -> "A operação não pôde ser concluída.";
+        };
         status = reason;
         if (screen.equals("tools")) render();
         else Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
-    }
-
-    private void share(File file, String mime) {
-        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
-        Intent intent = new Intent(Intent.ACTION_SEND).setType(mime)
-            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        status = "Relatório preparado. Escolha onde salvar ou compartilhar.";
-        render();
-        startActivity(Intent.createChooser(intent, "Relatório do LearnUp"));
-    }
-
-    private void presentUpdate(Releases.Update update) {
-        if (update == null) {
-            status = "Nenhuma atualização compatível encontrada neste canal.";
-            render();
-            return;
-        }
-        new AlertDialog.Builder(this).setTitle("LearnUp " + update.version())
-            .setMessage("Há uma versão compatível disponível. O Android pedirá confirmação para instalar.")
-            .setNegativeButton("Mais tarde", null)
-            .setPositiveButton("Baixar", (dialog, which) -> run("update", "Baixando e verificando o APK…",
-                () -> Releases.download(this, update), this::install)).show();
-    }
-
-    private void install(File apk) {
-        if (!getPackageManager().canRequestPackageInstalls()) {
-            pendingApk = apk;
-            startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:" + getPackageName())), INSTALL);
-            return;
-        }
-        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", apk);
-        Intent installer = new Intent(Intent.ACTION_VIEW).setDataAndType(uri,
-            "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(installer);
-        } catch (android.content.ActivityNotFoundException error) {
-            report("update", error);
-        }
     }
 
     @Override public void onBackPressed() {

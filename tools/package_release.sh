@@ -23,7 +23,7 @@ keystore=$(realpath -- "$LEARNUP_KEYSTORE")
 password_file=$(realpath -- "$LEARNUP_PASSWORD_FILE")
 sdk_tools=$(realpath -- "$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS_VERSION:-35.0.0}")
 gradle=${LEARNUP_GRADLE:-"$root/gradlew"}
-repo=${LEARNUP_RELEASE_REPO:-Hailton-Reis/LearnUP}
+repo=${LEARNUP_RELEASE_REPO:-Hailton-Reis/LearnUp}
 
 if [[ -e $output ]]; then
     printf '%s\n' 'Escolha um diretório de saída novo. Os arquivos de uma versão anterior não serão substituídos.' >&2
