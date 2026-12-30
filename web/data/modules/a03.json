@@ -70,7 +70,12 @@
           "explanation": "Começar no índice 3 mantém os seis caracteres identificadores.",
           "code": "codigo = \"AB-000042\"\nprint(codigo[___:])",
           "answer": "3",
-          "expectedOutput": "000042"
+          "expectedOutput": "000042",
+          "tokens": [
+            "2",
+            "3",
+            "-1"
+          ]
         },
         {
           "id": "a03-inspecionar-conjunto",
@@ -138,7 +143,30 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "traceLabel": "Valor observado",
+      "trace": [
+        {
+          "instruction": "codigo = \"AB-000042\"",
+          "value": "codigo = \"AB-000042\"",
+          "output": "—"
+        },
+        {
+          "instruction": "prefixo = codigo[:2]",
+          "value": "prefixo = \"AB\"",
+          "output": "—"
+        },
+        {
+          "instruction": "numero = codigo[3:]",
+          "value": "numero = \"000042\"",
+          "output": "—"
+        },
+        {
+          "instruction": "print(prefixo, numero, codigo[-1])",
+          "value": "codigo[-1] = \"2\"",
+          "output": "AB 000042 2"
+        }
+      ]
     },
     {
       "id": "strings-e-limpeza",
@@ -196,7 +224,12 @@
           "explanation": "strip() devolve Rio Verde sem os espaços iniciais e finais.",
           "code": "nome = \"  Rio Verde  \".___()\nprint(nome)",
           "answer": "strip",
-          "expectedOutput": "Rio Verde"
+          "expectedOutput": "Rio Verde",
+          "tokens": [
+            "upper",
+            "strip",
+            "replace"
+          ]
         },
         {
           "id": "a03-replace-consequencia",
@@ -274,7 +307,19 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "pratica-a03-limpar-bordas",
+        "conceito-2",
+        "pratica-a03-replace-consequencia",
+        "conceito-3",
+        "exemplo",
+        "conceito-4",
+        "pratica-a03-regras-por-campo",
+        "fechamento"
+      ]
     },
     {
       "id": "strings-parse-e-saida",

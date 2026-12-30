@@ -199,7 +199,12 @@
           "explanation": "String preserva o código 000123 como texto.",
           "code": "Dim pedido As ___\npedido = \"000123\"",
           "answer": "String",
-          "language": "VBA"
+          "language": "VBA",
+          "tokens": [
+            "Long",
+            "Currency",
+            "String"
+          ]
         },
         {
           "id": "b01-prever-msg",
@@ -240,7 +245,18 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "pratica-b01-declarar-texto",
+        "conceito-2",
+        "exemplo",
+        "pratica-b01-prever-msg",
+        "conceito-3",
+        "pratica-b01-nome",
+        "fechamento"
+      ]
     },
     {
       "id": "vba-referencias-explicitas",
@@ -333,7 +349,12 @@
           "explanation": "pedidos.Range(\"B2\") aponta para B2 da aba Pedidos sem ler a aba selecionada por acidente.",
           "code": "Dim pedidos As Worksheet\nSet pedidos = ThisWorkbook.Worksheets(\"Pedidos\")\nMsgBox ___.Range(\"B2\").Value2",
           "answer": "pedidos",
-          "language": "VBA"
+          "language": "VBA",
+          "tokens": [
+            "ActiveSheet",
+            "pedidos",
+            "ThisWorkbook"
+          ]
         },
         {
           "id": "b01-repetir",

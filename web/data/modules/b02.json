@@ -69,7 +69,12 @@
           "explanation": "Variant deixa o código inspecionar o tipo do dado em vez de forçar a conversão na leitura.",
           "code": "Dim bruto As ___\nbruto = ThisWorkbook.Worksheets(\"Triagem\").Range(\"B2\").Value2",
           "answer": "Variant",
-          "language": "VBA"
+          "language": "VBA",
+          "tokens": [
+            "String",
+            "Variant",
+            "Long"
+          ]
         },
         {
           "id": "b02-formula-vazia",
@@ -231,7 +236,12 @@
           "explanation": "DateSerial monta a data pela ordem ano, mês, dia.",
           "code": "emissao = ___(2026, 9, 5)",
           "answer": "DateSerial",
-          "language": "VBA"
+          "language": "VBA",
+          "tokens": [
+            "Date",
+            "CStr",
+            "DateSerial"
+          ]
         },
         {
           "id": "b02-dia-invalido",

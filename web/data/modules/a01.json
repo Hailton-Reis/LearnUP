@@ -111,7 +111,18 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "conceito-2",
+        "exemplo",
+        "pratica-a01-modelo",
+        "conceito-3",
+        "pratica-a01-ordem",
+        "pratica-a01-transferencia",
+        "fechamento"
+      ]
     },
     {
       "id": "primeiro-programa",
@@ -206,7 +217,12 @@
           "answer": "pedido",
           "hint": "Reaproveite o nome da primeira linha, sem aspas.",
           "explanation": "Sem aspas, pedido acessa o valor '000087'. Entre aspas, apareceria a palavra pedido.",
-          "expectedOutput": "Pedido: 000087"
+          "expectedOutput": "Pedido: 000087",
+          "tokens": [
+            "'pedido'",
+            "pedido",
+            "print"
+          ]
         },
         {
           "id": "a01-texto",
@@ -220,7 +236,18 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "conceito-2",
+        "pratica-a01-comentario",
+        "conceito-3",
+        "exemplo",
+        "pratica-a01-print",
+        "pratica-a01-texto",
+        "fechamento"
+      ]
     },
     {
       "id": "rastreio-e-erros",
@@ -284,7 +311,12 @@
           "answer": "subtotal",
           "hint": "Use exatamente o nome à esquerda do = na primeira linha.",
           "explanation": "subtotal foi definido como 30. Um nome diferente e ainda não definido causaria NameError.",
-          "expectedOutput": "30"
+          "expectedOutput": "30",
+          "tokens": [
+            "total",
+            "subtotal",
+            "30"
+          ]
         },
         {
           "id": "a01-falha",
@@ -337,6 +369,17 @@
           "value": "48",
           "output": "48"
         }
+      ],
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "exemplo",
+        "pratica-a01-rastrear",
+        "conceito-2",
+        "pratica-a01-corrigir",
+        "conceito-3",
+        "pratica-a01-falha",
+        "fechamento"
       ]
     }
   ],

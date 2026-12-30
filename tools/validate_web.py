@@ -191,6 +191,9 @@ def validate_exercise(exercise):
             if language == "Python":
                 check_python("\n".join(items[item]["text"] for item in solution), exercise["expectedOutput"])
     elif kind == "fill":
+        if "tokens" in exercise:
+            tokens = exercise["tokens"]
+            assert len(tokens) >= 2 and len(set(tokens)) == len(tokens) and answer in tokens
         code = exercise["code"].replace("___", answer)
         assert code != exercise["code"] and "___" not in code
         if language == "Python":
@@ -229,6 +232,13 @@ def validate():
             assert lesson["device"] in DEVICES and lesson["version"] >= 1
             assert lesson["objective"] and lesson["sections"] and lesson["review"]
             assert lesson["references"] and all(ref["url"].startswith("https://") for ref in lesson["references"])
+            if "sequence" in lesson:
+                sequence = lesson["sequence"]
+                expected = {"inicio", "exemplo", "fechamento"}
+                expected.update(f"conceito-{i + 1}" for i in range(len(lesson["sections"])))
+                expected.update("pratica-" + exercise["id"] for exercise in lesson["exercises"])
+                assert sequence[0] == "inicio" and sequence[-1] == "fechamento"
+                assert len(sequence) == len(expected) and set(sequence) == expected
             example = lesson["example"]
             if example["language"] == "Python":
                 check_python(example["code"], example["output"])

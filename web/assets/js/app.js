@@ -1,4 +1,4 @@
-import { addAttempt, emptyState, grade, gradeFields, latestAttempts, mergeStates, storageKey, validateState } from "./study.js";
+import { addAttempt, emptyState, grade, gradeFields, latestAttempts, lessonAttempts, lessonSteps, mergeStates, rememberLessonStep, resumeLessonStep, storageKey, validateState } from "./study.js";
 
 const main = document.querySelector("#main");
 const nav = document.querySelector("#navigation");
@@ -17,6 +17,8 @@ const icons = {
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11M3 14h18"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  back: '<path d="M20 12H5m6 6-6-6 6-6"/>',
+  flag: '<path d="M5 21V4m0 1c4-5 9 4 14 0v9c-5 4-10-5-14 0"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   moon: '<path d="M21 14a9 9 0 1 1-11-11 7 7 0 0 0 11 11Z"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
@@ -110,11 +112,15 @@ function home() {
       : button(routeTo("cursos"), "Escolher outra trilha", "button--hero", true);
   const current = resume?.title ?? project?.title ?? "Você concluiu os módulos disponíveis desta trilha";
   const minutes = resume?.minutes ?? project?.minutes;
+  const savedStep = resume && resumeLessonStep(state, resume);
+  const savedProgress = savedStep && savedStep !== "inicio"
+    ? lessonSteps(resume).findIndex(step => step.id === savedStep) + 1 : 0;
   return `<section class="hero">
       <div class="hero-copy">
         <span class="hero-label">${esc(track.title)}</span>
         <h1>Aprenda a automatizar.</h1>
-        <p>${esc(current)}${minutes ? ` · ${minutes} min` : ""}</p>
+        <p>${esc(current)}${savedProgress ? ` · Etapa ${savedProgress} de ${lessonSteps(resume).length}` :
+          minutes ? ` · ${minutes} min` : ""}</p>
         ${action}
       </div>
       <div class="flow" aria-label="Exemplo de entrada, processamento e saída">
@@ -194,12 +200,27 @@ function fieldControls(exercise) {
   }).join("")}</div>`;
 }
 
-function exerciseForm(exercise, index) {
+function tileBank(exercise) {
+  return `<div class="assembly">
+    <p class="assembly-label">Seu código</p>
+    <ol class="assembly-lines" data-assembly aria-label="Linhas na ordem escolhida"></ol>
+    <p class="assembly-empty" data-assembly-empty>Toque em uma linha para adicioná-la aqui.</p>
+    <p class="assembly-label">Linhas disponíveis</p>
+    <p class="muted" data-bank-empty hidden>Todas as linhas foram usadas. Toque em uma linha montada para retirar.</p>
+    <div class="tile-bank" aria-label="Linhas disponíveis">${exercise.items.map(item =>
+      `<button type="button" class="code-tile" data-add-line="${esc(item.id)}"><code>${esc(item.text)}</code></button>`).join("")}</div>
+    <p class="sr-only" role="status" data-order-status></p>
+  </div>`;
+}
+
+function exerciseForm(exercise, index, guided = false) {
   let control;
   if (exercise.type === "choice") {
     control = `<div class="options">${exercise.options.map(option =>
       `<label class="option"><input type="radio" name="answer" value="${esc(option.id)}" required>
         <span>${esc(option.text)}</span></label>`).join("")}</div>`;
+  } else if (exercise.type === "order" && guided) {
+    control = tileBank(exercise);
   } else if (exercise.type === "order") {
     control = `<ol class="order-list" aria-label="Ordem das linhas">${exercise.items.map(item =>
       `<li data-step="${esc(item.id)}"><div class="order-item"><code>${esc(item.text)}</code>
@@ -211,11 +232,14 @@ function exerciseForm(exercise, index) {
     control = fieldControls(exercise);
   } else {
     control = `<label class="code-input">Sua resposta
-      <input type="text" name="answer" maxlength="180" required autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>`;
+      <input type="text" name="answer" maxlength="180" required autocomplete="off" autocapitalize="off" spellcheck="false"
+        inputmode="${exercise.type === "output" && /^\d+$/.test(exercise.answer) ? "numeric" : "text"}">
+    </label>${guided && exercise.tokens ? `<div class="tile-bank" aria-label="Sugestões para completar">${exercise.tokens.map(token =>
+      `<button type="button" class="code-tile" data-answer-token="${esc(token)}" aria-pressed="false"><code>${esc(token)}</code></button>`
+    ).join("")}</div>` : ""}`;
   }
-  return `<form class="exercise" data-exercise="${esc(exercise.id)}">
-    <p class="meta">${index + 1} · ${exerciseLabels[exercise.type]} · ${esc(exercise.skill)}</p>
+  return `<form class="exercise" data-exercise="${esc(exercise.id)}"${guided ? ' id="guide-exercise" data-guide-exercise' : ""}>
+    ${guided ? "" : `<p class="meta">${index + 1} · ${exerciseLabels[exercise.type]} · ${esc(exercise.skill)}</p>`}
     <fieldset>
       <legend>${esc(exercise.prompt)}</legend>
       ${exhibitTable(exercise.exhibit)}
@@ -223,11 +247,12 @@ function exerciseForm(exercise, index) {
       ${control}
     </fieldset>
     <div class="toolbar">
-      <button type="submit" class="button">Conferir resposta</button>
-      <button type="button" class="button button--plain" data-hint>Ver pista</button>
+      ${guided ? "" : '<button type="submit" class="button">Conferir resposta</button>'}
+      <button type="button" class="button button--plain" data-hint${guided ? ' aria-expanded="false" aria-controls="guide-hint"' : ""}>Ver pista</button>
     </div>
+    ${guided ? '<p id="guide-hint" class="feedback" data-guide-hint role="status" hidden></p>' : ""}
     <p class="feedback" data-feedback role="status" hidden></p>
-    ${exercise.type === "fields" ? `<details data-worked-answer hidden>
+    ${guided || exercise.type === "fields" ? `<details data-worked-answer hidden>
       <summary>Ver resolução comentada</summary>
       <p>${esc(exercise.explanation)}</p>
     </details>` : ""}
@@ -240,23 +265,159 @@ function lessonSection(part) {
     ${part.note ? `<p class="muted">${esc(part.note)}</p>` : ""}`;
 }
 
-function traceTable(trace) {
+function traceTable(trace, label = "Valor do total") {
   if (!trace) return "";
   return `<div class="table-scroll"><table class="trace">
     <caption>Rastreio do exemplo</caption>
-    <thead><tr><th scope="col">Instrução</th><th scope="col">Valor do total</th><th scope="col">Linha exibida</th></tr></thead>
+    <thead><tr><th scope="col">Instrução</th><th scope="col">${esc(label)}</th><th scope="col">Linha exibida</th></tr></thead>
     <tbody>${trace.map(row => `<tr><th scope="row"><code>${esc(row.instruction)}</code></th>
       <td>${esc(row.value)}</td><td>${esc(row.output)}</td></tr>`).join("")}</tbody>
   </table></div>`;
 }
 
-function lessonPage(lesson) {
-  const module = catalog.tracks.flatMap(track => track.modules).find(item => item.lessons.includes(lesson.id));
+function tracePlayer(lesson) {
+  if (!lesson.trace) return "";
+  return `<section class="guide-trace" data-trace-index="0" aria-label="Simulação do exemplo">
+    <div class="guide-trace-head"><strong>Simulação linha a linha</strong>
+      <span class="muted" role="status" data-trace-status>Linha 0 de ${lesson.trace.length}</span></div>
+    <p class="guide-trace-code"><code data-trace-instruction>Ainda não passou pela primeira linha.</code></p>
+    <dl><div><dt>${esc(lesson.traceLabel ?? "Valor do total")}</dt><dd data-trace-value>—</dd></div>
+      <div><dt>Saída acumulada</dt><dd data-trace-output>—</dd></div></dl>
+    <div class="toolbar">
+      <button type="button" class="button button--plain" data-trace-next>Avançar uma linha</button>
+      <button type="button" class="button button--subtle" data-trace-reset disabled>Reiniciar</button>
+    </div>
+  </section>`;
+}
+
+function updateTrace(panel, lesson, index) {
+  const trace = lesson.trace;
+  const current = trace[index - 1];
+  panel.dataset.traceIndex = String(index);
+  panel.querySelector("[data-trace-instruction]").textContent = current?.instruction ?? "Ainda não passou pela primeira linha.";
+  panel.querySelector("[data-trace-value]").textContent = current?.value ?? "—";
+  panel.querySelector("[data-trace-output]").textContent = trace.slice(0, index).map(row => row.output)
+    .filter(line => line !== "—").join("\n") || "—";
+  panel.querySelector("[data-trace-status]").textContent = current
+    ? `Linha ${index} de ${trace.length}. ${current.instruction}. ${lesson.traceLabel ?? "Valor do total"}: ${current.value}.`
+    : `Linha 0 de ${trace.length}.`;
+  const next = panel.querySelector("[data-trace-next]");
+  const reset = panel.querySelector("[data-trace-reset]");
+  next.disabled = index === trace.length;
+  reset.disabled = index === 0;
+  if (next.disabled) reset.focus();
+  if (reset.disabled) next.focus();
+}
+
+function lessonContext(lesson) {
+  const track = trackForLesson(lesson.id);
+  const module = track.modules.find(item => item.lessons.includes(lesson.id));
   const lessons = module.lessons.map(id => catalog.lessons.find(item => item.id === id));
-  const next = lessons[lessons.indexOf(lesson) + 1];
+  return { track, module, lessons, next: lessons[lessons.indexOf(lesson) + 1] };
+}
+
+function guideRecap(lesson, attempts) {
+  const answered = lesson.exercises.filter(exercise => attempts.has(exercise.id)).length;
+  const correct = lesson.exercises.filter(exercise => attempts.get(exercise.id)?.correct).length;
+  const toReview = answered - correct;
+  return `<section class="guide-card guide-recap">
+    <div class="guide-recap-icon">${icon("flag")}</div>
+    <h1>${state.completed.includes(lesson.id) ? "Aula concluída" : "O que ficou da aula?"}</h1>
+    <p>${esc(lesson.review)}</p>
+    <dl class="guide-score">
+      <div><dt>Acertos</dt><dd>${correct} de ${lesson.exercises.length}</dd></div>
+      <div><dt>Para revisar</dt><dd>${toReview}</dd></div>
+    </dl>
+    ${toReview ? '<p class="muted">Os desafios que pedem reforço ficam em Praticar → Para revisar.</p>' : ""}
+    <details><summary>Rever termos da aula</summary><dl class="term-list">
+      ${Object.entries(lesson.terms).map(([term, meaning]) => `<dt lang="en">${esc(term)}</dt><dd>${esc(meaning)}</dd>`).join("")}
+    </dl></details>
+  </section>`;
+}
+
+function guidePage(lesson) {
+  const { track, module, next } = lessonContext(lesson);
+  const steps = lessonSteps(lesson);
+  const index = steps.findIndex(step => step.id === resumeLessonStep(state, lesson));
+  const step = steps[index];
+  const attempts = lessonAttempts(state, lesson);
+  const attempt = attempts.get(step.value?.id);
+  const after = steps[index + 1]?.id;
+  const before = steps[index - 1]?.id;
+  const completed = state.completed.includes(lesson.id);
+  let stage, action;
+  const advance = (id, label, extra = "") =>
+    `<button class="button guide-next" type="button" data-guide-step="${esc(id)}" ${extra}>${label} ${icon("arrow")}</button>`;
+
+  switch (step.type) {
+    case "intro":
+      stage = `<section class="guide-card guide-intro"><span class="guide-emblem">${icon("code")}</span>
+        <h1>${esc(lesson.title)}</h1><p>${esc(lesson.objective)}</p>
+        <div class="guide-think"><strong>Antes de começar</strong><p>${esc(lesson.recall)}</p></div></section>`;
+      action = advance(after, "Começar aula");
+      break;
+    case "concept":
+      stage = `<section class="guide-card"><h1>${esc(step.value.heading)}</h1><p>${esc(step.value.body)}</p>
+        ${step.value.commands?.map(command => codeBlock(command.text, command.label)).join("") ?? ""}
+        ${step.value.note ? `<p class="muted">${esc(step.value.note)}</p>` : ""}</section>`;
+      action = advance(after, "Continuar");
+      break;
+    case "example":
+      stage = `<section class="guide-card"><h1>Preveja o resultado</h1>
+        <p>Antes de revelar a saída, percorra o exemplo e faça sua previsão.</p>
+        ${lesson.example.environment ? `<p class="muted">${esc(lesson.example.environment)}</p>` : ""}
+        ${codeBlock(lesson.example.code, lesson.example.language)}
+        ${tracePlayer(lesson)}
+        <details class="guide-reveal"><summary>Revelar saída esperada</summary>
+          ${codeBlock(lesson.example.output, "Saída esperada")}${traceTable(lesson.trace, lesson.traceLabel)}</details></section>`;
+      action = advance(after, "Ir para a prática");
+      break;
+    case "challenge":
+      stage = `<section class="guide-card guide-challenge">
+        <h1>${exerciseLabels[step.value.type]}</h1>${exerciseForm(step.value, 0, true)}
+        ${attempt?.correct ? '<p class="feedback" data-guide-previous>Você já acertou este desafio. Pode continuar ou tentar de novo.</p>' : ""}
+      </section>`;
+      action = `<button type="submit" class="button" form="guide-exercise" data-guide-check>Conferir resposta</button>
+        ${advance(after, "Continuar", attempt?.correct ? 'data-guide-advance' : 'data-guide-advance hidden')}
+        <button type="button" class="button button--plain guide-defer" data-guide-step="${esc(after)}" data-guide-defer
+          ${attempt?.correct === false ? "" : "hidden"}>Revisar depois</button>`;
+      break;
+    case "recap":
+      stage = guideRecap(lesson, attempts);
+      action = completed
+        ? button(next ? lessonLink(next) : routeTo("laboratorio", module.project), next ? "Próxima aula" : "Abrir miniprojeto", "", true)
+          + advance("inicio", "Rever aula", 'data-guide-restart')
+        : '<button type="button" class="button guide-next" data-guide-finish>Concluir aula</button>';
+      break;
+  }
+
+  return `<div class="guide" data-guide-lesson="${esc(lesson.id)}">
+    <header class="guide-header">
+      <div class="guide-topline">
+        <a class="guide-exit" href="${routeTo("cursos", track.id)}">${icon("back")} <span>Trilha</span></a>
+        <div class="guide-id"><span>${esc(module.id.toUpperCase())} · ${esc(track.title)}</span><strong>${esc(lesson.title)}</strong></div>
+        <a class="guide-reference" href="${routeTo("material", lesson.id)}">${icon("book")} <span>Material completo</span></a>
+      </div>
+      <div class="guide-progress" role="progressbar" aria-label="Progresso da sessão" aria-valuemin="0" aria-valuemax="${steps.length}"
+        aria-valuenow="${index + 1}" aria-valuetext="Etapa ${index + 1} de ${steps.length}">
+        ${steps.map((item, order) => `<span class="guide-segment${order < index ? " done" : order === index ? " current" : ""}" aria-hidden="true"></span>`).join("")}
+      </div>
+      <div class="guide-step-label"><span>Etapa ${index + 1} de ${steps.length}</span><span>${step.type === "challenge" ? "Prática" : lesson.minutes + " min de aula"} </span></div>
+    </header>
+    <div class="guide-stage">${stage}</div>
+    <footer class="guide-footer">
+      ${before ? `<button type="button" class="button button--plain guide-back" data-guide-step="${esc(before)}" aria-label="Etapa anterior">${icon("back")}</button>` : ""}
+      <div class="guide-primary">${action}</div>
+    </footer>
+  </div>`;
+}
+
+function lessonPage(lesson) {
+  const { module, lessons, next } = lessonContext(lesson);
   const previous = lesson.prerequisites.map(id => catalog.lessons.find(item => item.id === id));
   const completed = state.completed.includes(lesson.id);
-  return heading(lesson.title, lesson.objective) + `<div class="reader">
+  return heading(lesson.title, lesson.objective) +
+    `<div class="toolbar material-toolbar">${button(lessonLink(lesson), "Abrir aula guiada", "button--plain", true)}</div>` + `<div class="reader">
     <div class="reader-main">
       <section class="lesson-body">
         <p class="meta"><span class="badge">${deviceLabels[lesson.device]}</span> ${lesson.minutes} min</p>
@@ -268,7 +429,7 @@ function lessonPage(lesson) {
         ${lesson.example.environment ? `<p class="muted">${esc(lesson.example.environment)}</p>` : ""}
         ${codeBlock(lesson.example.code, lesson.example.language)}
         ${codeBlock(lesson.example.output, "Saída esperada")}
-        ${traceTable(lesson.trace)}
+        ${traceTable(lesson.trace, lesson.traceLabel)}
         <h2>Inglês técnico</h2>
         <dl class="term-list">${Object.entries(lesson.terms).map(([term, meaning]) =>
           `<dt lang="en">${esc(term)}</dt><dd>${esc(meaning)}</dd>`).join("")}</dl>
@@ -279,7 +440,7 @@ function lessonPage(lesson) {
         <h2>Revise de memória</h2><p>${esc(lesson.review)}</p>
         <h2>Referências</h2><ul>${lesson.references.map(reference =>
           `<li><a href="${esc(reference.url)}" target="_blank" rel="noopener noreferrer">${esc(reference.label)}</a></li>`).join("")}</ul>
-        <p data-completion class="feedback" role="status">${completed ? "Aula concluída." : "Acerte os exercícios para marcar a aula como concluída."}</p>
+        <p data-completion class="feedback" role="status">${completed ? "Aula concluída." : "Responda aos exercícios para marcar a aula como concluída."}</p>
         <div class="toolbar">
           <button type="button" class="button" data-complete="${esc(lesson.id)}"${completed ? " disabled" : ""}>${completed ? "Aula concluída" : "Concluir aula"}</button>
           ${next ? button(lessonLink(next), "Próxima aula", "button--plain", true)
@@ -419,14 +580,19 @@ function render({ focus = false } = {}) {
     page = "invalida";
   }
   const lesson = catalog.lessons.find(item => item.id === id);
-  const navPage = page === "aula" ? "cursos" : page;
+  const guided = page === "aula" && !!lesson;
+  document.body.classList.toggle("is-guide", guided);
+  const navPage = ["aula", "material"].includes(page) ? "cursos" : page;
   const active = navigation.find(([key]) => key === navPage);
   nav.innerHTML = `<ul class="nav-list">${navigation.map(([key, label, symbol]) =>
     `<li><a class="nav-link" href="${routeTo(key)}"${key === navPage ? ' aria-current="page"' : ""}>
       ${icon(symbol)}<span>${label}</span></a></li>`).join("")}</ul>`;
   document.querySelector("#breadcrumb").textContent = lesson && page === "aula" ? `Cursos / ${trackForLesson(lesson.id).title}` : active?.[1] ?? "LearnUP";
   const pages = { "": home, cursos: courses, praticar: practice, laboratorio: lab, progresso: progressPage };
-  if (page === "aula" && lesson) {
+  if (guided) {
+    if (state.lastLesson !== lesson.id) save({ ...state, lastLesson: lesson.id });
+    main.innerHTML = guidePage(lesson);
+  } else if (page === "material" && lesson) {
     if (state.lastLesson !== lesson.id) save({ ...state, lastLesson: lesson.id });
     main.innerHTML = lessonPage(lesson);
   } else if (Object.hasOwn(pages, page)) {
@@ -455,11 +621,82 @@ function feedback(form, message, result = "") {
   box.hidden = false;
 }
 
+function updateGuideAnswer(form, correct) {
+  const guide = form.closest(".guide");
+  if (!guide) return;
+  form.querySelector("[data-guide-previous]")?.setAttribute("hidden", "");
+  form.querySelector("[data-choice-result]")?.removeAttribute("data-choice-result");
+  const selected = form.querySelector('input[type="radio"]:checked')?.closest(".option");
+  if (selected) selected.dataset.choiceResult = correct ? "correct" : "wrong";
+  form.querySelector("[data-worked-answer]").hidden = false;
+  guide.querySelector("[data-guide-defer]").hidden = correct;
+  if (correct) {
+    form.dataset.guideAnswered = "true";
+    guide.querySelector("[data-guide-check]").hidden = true;
+    const advance = guide.querySelector("[data-guide-advance]");
+    advance.hidden = false;
+    advance.focus();
+  } else {
+    form.querySelector("[data-feedback]").scrollIntoView({ block: "nearest" });
+  }
+}
+
+function goGuide(lesson, step) {
+  save(rememberLessonStep(state, lesson, step));
+  render({ focus: true });
+}
+
+function finishGuide(lesson) {
+  const attempts = lessonAttempts(state, lesson);
+  const unfinished = lesson.exercises.find(exercise => !attempts.has(exercise.id));
+  if (unfinished) {
+    goGuide(lesson, "pratica-" + unfinished.id);
+    return;
+  }
+  save({ ...state, completed: [...new Set([...state.completed, lesson.id])] });
+  render({ focus: true });
+}
+
+function moveTile(button) {
+  const form = button.closest("form");
+  const assembly = form.querySelector("[data-assembly]");
+  const bank = form.querySelector(".tile-bank");
+  if (button.dataset.addLine) {
+    const line = document.createElement("li");
+    const remove = document.createElement("button");
+    const text = button.querySelector("code").textContent;
+    line.dataset.step = button.dataset.addLine;
+    remove.className = "assembled-tile";
+    remove.type = "button";
+    remove.dataset.removeLine = line.dataset.step;
+    remove.setAttribute("aria-label", "Retirar linha: " + text);
+    const code = document.createElement("code");
+    code.textContent = text;
+    remove.append(code);
+    line.append(remove);
+    assembly.append(line);
+    button.hidden = true;
+    const next = bank.querySelector("button:not([hidden])") ?? main.querySelector("[data-guide-check]");
+    next?.focus();
+  } else {
+    const original = [...bank.querySelectorAll("[data-add-line]")].find(item => item.dataset.addLine === button.dataset.removeLine);
+    button.closest("li").remove();
+    original.hidden = false;
+    original.focus();
+  }
+  form.querySelector("[data-assembly-empty]").hidden = assembly.children.length > 0;
+  form.querySelector("[data-bank-empty]").hidden = !!bank.querySelector("button:not([hidden])");
+  const feedbackBox = form.querySelector("[data-feedback]");
+  if (!feedbackBox.dataset.result) feedbackBox.hidden = true;
+  form.querySelector("[data-order-status]").textContent = `Linhas montadas: ${assembly.children.length}.`;
+}
+
 main.addEventListener("submit", event => {
   const form = event.target;
   if (form.matches("[data-exercise]")) {
     event.preventDefault();
     const { lesson, exercise } = formContext(form);
+    if (form.dataset.guideAnswered === "true") return;
     if (exercise.type === "fields") {
       const checks = gradeFields(exercise, new FormData(form));
       const matches = checks.filter(check => check.correct).length;
@@ -476,10 +713,15 @@ main.addEventListener("submit", event => {
       save(addAttempt(state, lesson, exercise, correct));
       feedback(form, correct ? "Todas as etapas corretas." :
         `Etapas corretas: ${matches} de ${checks.length}. Revise os campos destacados e tente de novo.`, correct ? "correct" : "wrong");
+      updateGuideAnswer(form, correct);
       return;
     }
     const response = exercise.type === "order" ? [...form.querySelectorAll("[data-step]")].map(item => item.dataset.step)
       : new FormData(form).get("answer");
+    if (exercise.type === "order" && form.hasAttribute("data-guide-exercise") && response.length < exercise.answer.length) {
+      feedback(form, "Adicione todas as linhas antes de conferir.");
+      return;
+    }
     if (typeof response === "string" && !response.trim()) {
       feedback(form, "Digite uma resposta para conferir.");
       return;
@@ -487,9 +729,10 @@ main.addEventListener("submit", event => {
     const correct = grade(exercise, response);
     const alternative = exercise.options?.find(option => option.id === response)?.feedback;
     const message = correct ? "Correto. " + exercise.explanation
-      : "Revise e tente novamente. " + (alternative ?? exercise.explanation);
+      : "Revise e tente novamente. " + (alternative ?? (form.hasAttribute("data-guide-exercise") ? exercise.hint : exercise.explanation));
     save(addAttempt(state, lesson, exercise, correct));
     feedback(form, message, correct ? "correct" : "wrong");
+    updateGuideAnswer(form, correct);
   }
   if (form.matches("[data-project]")) {
     event.preventDefault();
@@ -526,11 +769,11 @@ function moveStep(button) {
 
 function completeLesson(button) {
   const lesson = catalog.lessons.find(item => item.id === button.dataset.complete);
-  const correct = new Set(state.attempts.filter(item => item.correct && item.version === lesson.version).map(item => item.exercise));
+  const attempts = lessonAttempts(state, lesson);
   const banner = main.querySelector("[data-completion]");
-  const remaining = lesson.exercises.filter(item => !correct.has(item.id)).length;
+  const remaining = lesson.exercises.filter(item => !attempts.has(item.id)).length;
   if (remaining) {
-    banner.textContent = `Falta acertar ${remaining} ${remaining === 1 ? "exercício" : "exercícios"} desta aula.`;
+    banner.textContent = `Falta responder ${remaining} ${remaining === 1 ? "exercício" : "exercícios"} desta aula.`;
     banner.dataset.result = "wrong";
     return;
   }
@@ -570,11 +813,40 @@ async function copyCode(button) {
 main.addEventListener("click", async event => {
   const control = event.target.closest("button");
   if (!control) return;
+  if (control.hasAttribute("data-guide-step") || control.hasAttribute("data-guide-finish")) {
+    const lessonId = control.closest("[data-guide-lesson]").dataset.guideLesson;
+    const lesson = catalog.lessons.find(item => item.id === lessonId);
+    if (control.hasAttribute("data-guide-finish")) finishGuide(lesson);
+    else goGuide(lesson, control.dataset.guideStep);
+    return;
+  }
+  if (control.hasAttribute("data-trace-next") || control.hasAttribute("data-trace-reset")) {
+    const panel = control.closest("[data-trace-index]");
+    const lesson = catalog.lessons.find(item => item.id === panel.closest(".guide").dataset.guideLesson);
+    const index = control.hasAttribute("data-trace-reset") ? 0 : Number(panel.dataset.traceIndex) + 1;
+    updateTrace(panel, lesson, index);
+    return;
+  }
+  if (control.hasAttribute("data-add-line") || control.hasAttribute("data-remove-line")) moveTile(control);
+  if (control.hasAttribute("data-answer-token")) {
+    const form = control.closest("form");
+    form.elements.answer.value = control.dataset.answerToken;
+    form.querySelectorAll("[data-answer-token]").forEach(tile => tile.setAttribute("aria-pressed", String(tile === control)));
+  }
   if (control.hasAttribute("data-copy")) await copyCode(control);
   if (control.hasAttribute("data-move")) moveStep(control);
   if (control.hasAttribute("data-hint")) {
     const form = control.closest("form");
-    feedback(form, "Pista · " + formContext(form).exercise.hint);
+    const hint = formContext(form).exercise.hint;
+    const panel = form.querySelector("[data-guide-hint]");
+    if (panel) {
+      panel.textContent = hint;
+      panel.hidden = !panel.hidden;
+      control.setAttribute("aria-expanded", String(!panel.hidden));
+      control.textContent = panel.hidden ? "Ver pista" : "Ocultar pista";
+    } else {
+      feedback(form, "Pista · " + hint);
+    }
   }
   if (control.hasAttribute("data-complete")) completeLesson(control);
   if (control.hasAttribute("data-pending")) {

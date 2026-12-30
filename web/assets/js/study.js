@@ -2,7 +2,42 @@ export const storageKey = "learnup:web:v1";
 const maxAttempts = 1600;
 
 export function emptyState() {
-  return { version: 1, lastLesson: null, theme: "light", completed: [], attempts: [], pending: [], projects: [] };
+  return { version: 1, lastLesson: null, theme: "light", completed: [], attempts: [], pending: [], projects: [], lessonPosition: {} };
+}
+
+export function lessonSteps(lesson) {
+  const concepts = lesson.sections.map((part, index) => ({ id: "conceito-" + (index + 1), type: "concept", value: part }));
+  const challenges = lesson.exercises.map(value => ({ id: "pratica-" + value.id, type: "challenge", value }));
+  const flow = [
+    { id: "inicio", type: "intro" },
+    ...concepts.slice(0, 2),
+    { id: "exemplo", type: "example" },
+    ...challenges.slice(0, 1),
+    ...concepts.slice(2),
+    ...challenges.slice(1),
+    { id: "fechamento", type: "recap" }
+  ];
+  if (!lesson.sequence) return flow;
+  const steps = new Map(flow.map(step => [step.id, step]));
+  return lesson.sequence.map(id => steps.get(id));
+}
+
+export function lessonAttempts(state, lesson) {
+  const ids = new Set(lesson.exercises.map(exercise => exercise.id));
+  return latestAttempts({ attempts: state.attempts.filter(attempt => ids.has(attempt.exercise) && attempt.version === lesson.version) });
+}
+
+export function rememberLessonStep(state, lesson, step, now = Date.now()) {
+  return {
+    ...state, lastLesson: lesson.id,
+    lessonPosition: { ...state.lessonPosition, [lesson.id]: { step, version: lesson.version, at: now } }
+  };
+}
+
+export function resumeLessonStep(state, lesson) {
+  const saved = state.lessonPosition[lesson.id];
+  return saved?.version === lesson.version && lessonSteps(lesson).some(step => step.id === saved.step)
+    ? saved.step : "inicio";
 }
 
 export function validateState(value, catalog) {
@@ -39,10 +74,25 @@ export function validateState(value, catalog) {
     const { id, exercise, version, correct, at } = attempt;
     return { id, exercise, version, correct, at };
   });
+  const savedSteps = value.lessonPosition ?? {};
+  if (typeof savedSteps !== "object" || Array.isArray(savedSteps) ||
+      Object.keys(savedSteps).length > lessonIds.size) {
+    throw new Error("O arquivo contém uma posição de aula inválida.");
+  }
+  const lessonPosition = Object.fromEntries(Object.entries(savedSteps).map(([id, saved]) => {
+    const lesson = catalog.lessons.find(item => item.id === id);
+    if (!lesson || !saved || typeof saved.step !== "string" || saved.step.length > 120 ||
+        !Number.isSafeInteger(saved.version) || saved.version < 1 || saved.version > lesson.version ||
+        !Number.isSafeInteger(saved.at) || saved.at < 0 || saved.at > 8.64e15 ||
+        (saved.version === lesson.version && !lessonSteps(lesson).some(step => step.id === saved.step))) {
+      throw new Error("O arquivo contém uma posição de aula incompatível.");
+    }
+    return [id, { step: saved.step, version: saved.version, at: saved.at }];
+  }));
   return {
     version: 1, lastLesson: value.lastLesson, theme: value.theme,
     completed: [...value.completed], attempts,
-    pending: [...value.pending], projects: [...value.projects]
+    pending: [...value.pending], projects: [...value.projects], lessonPosition
   };
 }
 
@@ -56,11 +106,15 @@ export function mergeStates(local, incoming) {
     attempts.set(attempt.id, attempt);
   }
   const projects = [...new Set([...local.projects, ...incoming.projects])];
+  const lessonPosition = { ...local.lessonPosition };
+  for (const [id, saved] of Object.entries(incoming.lessonPosition)) {
+    if ((lessonPosition[id]?.at ?? -1) < saved.at) lessonPosition[id] = saved;
+  }
   return {
     ...local,
     lastLesson: local.lastLesson ?? incoming.lastLesson,
     completed: [...new Set([...local.completed, ...incoming.completed])],
-    projects,
+    projects, lessonPosition,
     pending: [...new Set([...local.pending, ...incoming.pending])].filter(id => !projects.includes(id)),
     attempts: [...attempts.values()].sort((a, b) => a.at - b.at).slice(-maxAttempts)
   };

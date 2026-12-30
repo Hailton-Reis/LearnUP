@@ -8,7 +8,9 @@ A plataforma web segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d
 - **VBA B01 e B02.** Ambiente de macros, declarações, referências explícitas, datas, moeda e validação de entradas. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
 - **SAP C01 e C02.** ERP, sessão, filtros, conciliação, layouts de exportação e triagem fiscal com arquivos CSV fictícios. A prática não abre conexão com SAP.
 
-As questões usam avaliação estática no navegador. As análises guiadas apresentam dados tabulares, feedback por campo e uma resolução comentada. Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
+As questões usam avaliação estática no navegador. As análises guiadas apresentam dados tabulares, feedback por campo e uma resolução comentada. As aulas guiadas alternam conceitos, exemplos e um desafio por etapa. O aluno pode voltar, guardar um desafio respondido para revisão e retomar da etapa salva. A seção Material completo mantém o conteúdo e as referências disponíveis para consulta. A montagem de código por toque e as simulações linha a linha trabalham exemplos do curso. O navegador não executa código digitado pelo aluno.
+
+Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
 
 Execute na raiz do repositório:
 

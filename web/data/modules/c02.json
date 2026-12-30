@@ -532,7 +532,19 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "pratica-c02-nfe-danfe",
+        "conceito-2",
+        "conceito-3",
+        "exemplo",
+        "pratica-c02-cancelada-prioridade",
+        "conceito-4",
+        "pratica-c02-fila-triagem",
+        "fechamento"
+      ]
     }
   ],
   "projects": [

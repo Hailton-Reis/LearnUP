@@ -115,7 +115,18 @@
         }
       ],
       "level": "iniciante",
-      "reviewedOn": "2026-12-30"
+      "reviewedOn": "2026-12-30",
+      "sequence": [
+        "inicio",
+        "conceito-1",
+        "pratica-a02-id-texto",
+        "exemplo",
+        "pratica-a02-identidade",
+        "conceito-2",
+        "pratica-a02-ausente",
+        "conceito-3",
+        "fechamento"
+      ]
     },
     {
       "id": "conversao-na-importacao",
@@ -173,7 +184,12 @@
           "explanation": "int aceita os espaços de borda e converte o texto em 3. A multiplicação resulta em 6.",
           "code": "quantidade = ___(\" 03 \")\nprint(quantidade * 2)",
           "answer": "int",
-          "expectedOutput": "6"
+          "expectedOutput": "6",
+          "tokens": [
+            "str",
+            "int",
+            "print"
+          ]
         },
         {
           "id": "a02-rejeitar-campo",
