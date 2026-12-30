@@ -1,0 +1,404 @@
+{
+  "lessons": [
+    {
+      "id": "tipos-e-identificadores",
+      "version": 1,
+      "title": "Tipos de dados e identificadores",
+      "minutes": 15,
+      "device": "universal",
+      "prerequisites": [
+        "rastreio-e-erros"
+      ],
+      "objective": "Escolher tipos diferentes para códigos, contagens, medições, resultados de conferência e dados ausentes.",
+      "recall": "O identificador 000123 e a quantidade 123 têm a mesma função numa planilha de pedidos?",
+      "sections": [
+        {
+          "heading": "Escolha pelo significado do dado",
+          "body": "Use str para um identificador, mesmo que tenha apenas dígitos. Use int para contagens inteiras. float representa números reais de forma aproximada e funciona para muitas medições. Use bool para um resultado de verdadeiro ou falso. None registra ausência de valor. O exemplo usa type(...).__name__ só para revelar os nomes dos tipos."
+        },
+        {
+          "heading": "Zero, texto vazio e ausência",
+          "body": "Quantidade 0 pode ser um resultado válido. O texto \"\" pode indicar um campo preenchido com nenhum caractere, dependendo do arquivo. None significa que o valor não foi informado. Trocar todo campo ausente por 0 mistura dados desconhecidos com quantidades observadas. Antes de converter, documente o significado da ausência na fonte."
+        },
+        {
+          "heading": "Cuidado com valores monetários",
+          "body": "Um float não representa exatamente muitos decimais, como 0,1. Para somar valores de moeda sem casas fracionárias de centavo, use valores inteiros em centavos. Neste módulo, 1290 significa R$ 12,90. Outras regras monetárias, como descontos percentuais, exigem definir o arredondamento e podem usar Decimal."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "pedido = \"000123\"\nquantidade = 0\npeso_kg = 2.5\nconferido = False\ndata_exportacao = None\nprint(type(pedido).__name__, type(quantidade).__name__, type(peso_kg).__name__)\nprint(type(conferido).__name__, data_exportacao)",
+        "output": "str int float\nbool None"
+      },
+      "terms": {
+        "identifier": "identificador",
+        "integer": "inteiro",
+        "missing value": "valor ausente"
+      },
+      "review": "Explique qual tipo usaria para um código de centro \"0010\", para a quantidade de itens e para uma flag de conferência.",
+      "references": [
+        {
+          "label": "Python Tutorial · números e texto",
+          "url": "https://docs.python.org/pt-br/3/tutorial/introduction.html"
+        },
+        {
+          "label": "Python · tipos embutidos",
+          "url": "https://docs.python.org/pt-br/3/builtins/stdtypes.html"
+        },
+        {
+          "label": "Python · precisão com Decimal",
+          "url": "https://docs.python.org/pt-br/3/library/decimal.html"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a02-id-texto",
+          "skill": "Modelar um identificador",
+          "type": "choice",
+          "prompt": "Qual tipo preserva o código de centro 0010 ao cruzar relatórios?",
+          "hint": "Pergunte se o campo será usado numa conta ou numa correspondência entre registros.",
+          "explanation": "Centros são identificadores. Guardar \"0010\" como texto permite comparar os registros sem alterar a chave.",
+          "answer": "1",
+          "options": [
+            {
+              "id": "1",
+              "text": "str",
+              "feedback": "O código precisa conservar a grafia original."
+            },
+            {
+              "id": "2",
+              "text": "int",
+              "feedback": "Converter para inteiro descartaria os zeros à esquerda."
+            },
+            {
+              "id": "3",
+              "text": "float",
+              "feedback": "O código não representa uma medida."
+            }
+          ]
+        },
+        {
+          "id": "a02-identidade",
+          "skill": "Distinguir texto de número",
+          "type": "output",
+          "prompt": "Qual identificador a instrução exibe?",
+          "hint": "Aspas criam texto e preservam a sequência de caracteres.",
+          "explanation": "O Python mostra os quatro caracteres, incluindo os dois zeros iniciais.",
+          "code": "centro = \"0010\"\nprint(centro)",
+          "answer": "0010"
+        },
+        {
+          "id": "a02-ausente",
+          "skill": "Interpretar um dado faltante",
+          "type": "choice",
+          "prompt": "Uma exportação não informa a quantidade de um pedido. Qual registro mantém essa informação?",
+          "hint": "Separe a ausência de dado de um valor numérico válido.",
+          "explanation": "None preserva a distinção entre quantidade desconhecida e quantidade zero.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "quantidade = 0",
+              "feedback": "Zero registraria uma quantidade observada."
+            },
+            {
+              "id": "2",
+              "text": "quantidade = None",
+              "feedback": "None representa a ausência de valor."
+            },
+            {
+              "id": "3",
+              "text": "quantidade = False",
+              "feedback": "False representa um resultado booleano, sem informar a contagem."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "conversao-na-importacao",
+      "version": 1,
+      "title": "Conversões na importação",
+      "minutes": 16,
+      "device": "universal",
+      "prerequisites": [
+        "tipos-e-identificadores"
+      ],
+      "objective": "Converter quantidades textuais para inteiros, preservar as chaves e reconhecer uma conversão rejeitada.",
+      "recall": "Um arquivo CSV traz \"0042\" em uma coluna de pedido e \"3\" em uma coluna de quantidade. O que converter?",
+      "sections": [
+        {
+          "heading": "Converta só as colunas que pedem cálculo",
+          "body": "Depois de ler um arquivo, confira o contrato dos campos antes de transformar os valores. int(\"3\") devolve 3, um inteiro que funciona em contas. int(\" 03 \") também devolve 3. Essa mesma conversão aplicada ao código \"0042\" removeria os zeros. A coluna de pedido continua textual."
+        },
+        {
+          "heading": "Interprete erros de conversão",
+          "body": "int(\"3,0\") e int(\"\") levantam ValueError. O primeiro texto não tem o formato de um inteiro aceito por int e o segundo não contém dígitos. Num relatório real, registre a linha rejeitada com seu motivo e confirme o formato com a origem. Forçar int(float(...)) pode descartar parte do valor sem avisar e ocultar entradas incorretas."
+        },
+        {
+          "heading": "A junção depende do contrato",
+          "body": "Considere uma exportação que define pedidos com quatro caracteres. Se uma planilha importar \"0042\" como número, o original se perde. Converter 42 de volta para texto devolve \"42\". A recuperação com zeros só é legítima quando o comprimento está documentado e confirmado. Prefira importar a chave como texto desde o início."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "pedido = \"0042\"\nquantidade_bruta = \" 03 \"\nquantidade = int(quantidade_bruta)\npreco_centavos = 1290\nprint(pedido, quantidade * preco_centavos)",
+        "output": "0042 3870"
+      },
+      "terms": {
+        "conversion": "conversão",
+        "ValueError": "valor incompatível com a operação",
+        "raw value": "valor bruto"
+      },
+      "review": "Explique por que usar int() na quantidade melhora o cálculo e aplicar a mesma função ao pedido pode quebrar o cruzamento.",
+      "references": [
+        {
+          "label": "Python · função int",
+          "url": "https://docs.python.org/pt-br/3/builtins/functions.html#int"
+        },
+        {
+          "label": "Python · exceções embutidas",
+          "url": "https://docs.python.org/pt-br/3/builtins/exceptions.html#ValueError"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a02-converter-qtd",
+          "skill": "Converter um inteiro textual",
+          "type": "fill",
+          "prompt": "Qual função completa a linha de conversão de quantidade?",
+          "hint": "A quantidade representa uma contagem inteira.",
+          "explanation": "int aceita os espaços de borda e converte o texto em 3. A multiplicação resulta em 6.",
+          "code": "quantidade = ___(\" 03 \")\nprint(quantidade * 2)",
+          "answer": "int",
+          "expectedOutput": "6"
+        },
+        {
+          "id": "a02-rejeitar-campo",
+          "skill": "Reconhecer um dado inválido",
+          "type": "choice",
+          "prompt": "A quantidade chega como \"3,0\", mas o contrato exige texto com um inteiro. Qual é a conduta?",
+          "hint": "Qual opção mantém a evidência do valor original para corrigir o problema?",
+          "explanation": "int(\"3,0\") gera ValueError. Antes de ajustar o formato, confirme o contrato da coluna.",
+          "answer": "3",
+          "options": [
+            {
+              "id": "1",
+              "text": "Converter para 30 retirando a vírgula.",
+              "feedback": "Isso mudaria o valor da origem."
+            },
+            {
+              "id": "2",
+              "text": "Substituir a quantidade por zero.",
+              "feedback": "Isso confundiria rejeição com uma quantidade válida."
+            },
+            {
+              "id": "3",
+              "text": "Registrar o campo rejeitado e confirmar o formato.",
+              "feedback": "A conversão exige um formato coerente com a origem."
+            }
+          ]
+        },
+        {
+          "id": "a02-preservar-chave",
+          "skill": "Prever a saída de conversões",
+          "type": "output",
+          "prompt": "Qual linha é exibida quando só a quantidade é convertida?",
+          "hint": "O código continua texto. A conta opera sobre 2.",
+          "explanation": "A soma calcula 3, e a chave continua exatamente 0007.",
+          "code": "codigo = \"0007\"\nquantidade = int(\"02\")\nprint(codigo, quantidade + 1)",
+          "answer": "0007 3"
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "operadores-e-limites",
+      "version": 1,
+      "title": "Operadores e limites de conferência",
+      "minutes": 18,
+      "device": "universal",
+      "prerequisites": [
+        "conversao-na-importacao"
+      ],
+      "objective": "Calcular em centavos, controlar a ordem das operações e usar comparações para sinalizar divergências.",
+      "recall": "Três produtos de R$ 12,90 totalizam quantos centavos? Como comparar esse número com 3870 sem converter para float?",
+      "sections": [
+        {
+          "heading": "Dê significado aos nomes e às unidades",
+          "body": "quantidade * preco_centavos produz um total em centavos. Compare números na mesma unidade. Multiplicação tem precedência sobre adição. Em subtotal + frete * quantidade, o frete é multiplicado pela quantidade. Se a regra for cobrar o frete uma vez, recalcule o subtotal e só depois some o frete. Use parênteses quando a ordem da operação precisar ficar explícita."
+        },
+        {
+          "heading": "Escolha o comparador pela regra escrita",
+          "body": "== verifica igualdade e != verifica diferença. O = sozinho atribui um valor. O operador >= inclui a igualdade no limite. Se a revisão só dispara acima de 100 centavos de diferença, use > 100. Para uma tolerância inclusiva de até 100 centavos, use <= 100. Teste 99, 100 e 101 para distinguir as regras."
+        },
+        {
+          "heading": "Separe elegibilidade e resultado",
+          "body": "and só dá True quando as duas condições são verdadeiras. or dá True quando pelo menos uma é verdadeira. Para pedir revisão apenas de pedidos com itens e divergência, combine quantidade > 0 e total_calculado != total_informado. Um pedido de zero itens com um total informado não nulo é outro caso de negócio. Se a regra real precisar detectá-lo, acrescente um caso de teste específico."
+        },
+        {
+          "heading": "Use nomes que expliquem a saída",
+          "body": "Um booleano chamado revisar permite entender o True sem precisar lembrar toda a expressão. Compare a impressão com sua previsão manual. Neste exemplo, True significa que as duas condições foram atendidas. A decisão final ainda depende da regra de conferência que você registrou."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "quantidade = 3\npreco_centavos = 1290\ntotal_informado = 3800\ntotal_calculado = quantidade * preco_centavos\nrevisar = (quantidade > 0) and (total_calculado != total_informado)\nprint(total_calculado, revisar)",
+        "output": "3870 True"
+      },
+      "terms": {
+        "greater than": "maior que",
+        "threshold": "limite",
+        "boolean expression": "expressão booleana"
+      },
+      "review": "Escreva duas condições diferentes para “acima de R$ 1,00” e “R$ 1,00 ou mais”. Qual aceita exatamente 100 centavos?",
+      "references": [
+        {
+          "label": "Python · comparações e operações booleanas",
+          "url": "https://docs.python.org/pt-br/3/builtins/stdtypes.html#boolean-operations-and-or-not"
+        },
+        {
+          "label": "Python · precedência dos operadores",
+          "url": "https://docs.python.org/pt-br/3/reference/expressions.html#operator-precedence"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a02-ordem-total",
+          "skill": "Ordenar a conferência",
+          "type": "order",
+          "prompt": "Ordene as linhas para exibir 4070 e cobrar o frete uma única vez.",
+          "hint": "Calcule o valor dos produtos antes de somar o frete fixo.",
+          "explanation": "A saída é 3870 + 200, ou 4070 centavos.",
+          "expectedOutput": "4070",
+          "answer": [
+            "subtotal",
+            "total",
+            "saida"
+          ],
+          "items": [
+            {
+              "id": "saida",
+              "text": "print(total)"
+            },
+            {
+              "id": "total",
+              "text": "total = subtotal + 200"
+            },
+            {
+              "id": "subtotal",
+              "text": "subtotal = 3 * 1290"
+            }
+          ]
+        },
+        {
+          "id": "a02-limite",
+          "skill": "Testar o valor de fronteira",
+          "type": "output",
+          "prompt": "Qual valor booleano aparece no limite exato?",
+          "hint": "> exige que o lado esquerdo seja estritamente maior.",
+          "explanation": "100 não é maior que 100. Com >=, o mesmo caso seria True.",
+          "code": "diferenca_centavos = 100\nprint(diferenca_centavos > 100)",
+          "answer": "False"
+        },
+        {
+          "id": "a02-e-ou",
+          "skill": "Combinar condições",
+          "type": "choice",
+          "prompt": "Qual expressão confirma que há itens e que o total diverge?",
+          "hint": "O enunciado exige as duas condições simultaneamente.",
+          "explanation": "and exige as duas verdades e != detecta valores diferentes.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "quantidade > 0 or total_calculado != total_informado",
+              "feedback": "Com or, uma única condição verdadeira já seria suficiente."
+            },
+            {
+              "id": "2",
+              "text": "(quantidade > 0) and (total_calculado != total_informado)",
+              "feedback": "and exige as duas condições."
+            },
+            {
+              "id": "3",
+              "text": "(quantidade > 0) and (total_calculado == total_informado)",
+              "feedback": "Essa expressão exige igualdade de total."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "validador-de-totais",
+      "title": "Validador de totais em centavos",
+      "summary": "Converta uma quantidade de entrada, preserve o identificador e teste o limite exato da regra.",
+      "device": "desktop_recommended",
+      "minutes": 28,
+      "prerequisites": [
+        "operadores-e-limites"
+      ],
+      "environment": "Python 3 no PC. Antecipe as saídas no celular e confira depois com o arquivo inicial.",
+      "files": [
+        {
+          "path": "projects/a02/validar_totais.py",
+          "label": "Baixar arquivo inicial"
+        }
+      ],
+      "steps": [
+        "A regra sinaliza revisão quando a diferença absoluta entre o total calculado e o informado for maior que 100 centavos. Escreva de memória como detectar exatamente esse limite.",
+        "Use int() apenas na quantidade textual. Multiplique pelo preço em centavos e use abs() para obter o tamanho da diferença, mesmo quando o total da origem for maior.",
+        "Execute primeiro o caso de diferença 70. Altere apenas informado_centavos para os outros casos. O pedido 000123 deve continuar igual em todas as saídas.",
+        "Desafio de robustez. Troque quantidade_bruta por \"3,0\". Observe onde aparece ValueError e descreva como guardaria a ocorrência para tratamento posterior. O tratamento com try/except será estudado no A08."
+      ],
+      "reference": {
+        "language": "Python",
+        "code": "pedido = \"000123\"\nquantidade_bruta = \"3\"\npreco_centavos = 1290\ninformado_centavos = 3800\nquantidade = int(quantidade_bruta)\ncalculado_centavos = quantidade * preco_centavos\ndiferenca_centavos = abs(calculado_centavos - informado_centavos)\nrevisar = diferenca_centavos > 100\nprint(\"Pedido:\", pedido)\nprint(\"Total calculado:\", calculado_centavos)\nprint(\"Diferença:\", diferenca_centavos)\nprint(\"Revisar:\", revisar)",
+        "output": "Pedido: 000123\nTotal calculado: 3870\nDiferença: 70\nRevisar: False"
+      },
+      "cases": [
+        {
+          "label": "Diferença de 70 centavos",
+          "inputs": {
+            "informado_centavos": 3800
+          },
+          "output": "Pedido: 000123\nTotal calculado: 3870\nDiferença: 70\nRevisar: False"
+        },
+        {
+          "label": "Limite exato de 100 centavos",
+          "inputs": {
+            "informado_centavos": 3770
+          },
+          "output": "Pedido: 000123\nTotal calculado: 3870\nDiferença: 100\nRevisar: False"
+        },
+        {
+          "label": "101 centavos · origem acima do calculado",
+          "inputs": {
+            "informado_centavos": 3971
+          },
+          "output": "Pedido: 000123\nTotal calculado: 3870\nDiferença: 101\nRevisar: True"
+        },
+        {
+          "label": "Quantidade incompatível",
+          "inputs": {
+            "quantidade_bruta": "3,0"
+          },
+          "output": "ValueError ao converter a quantidade.",
+          "error": "ValueError"
+        }
+      ],
+      "checklist": [
+        "O pedido mantém os zeros e o total é calculado em centavos.",
+        "Os casos 70, 100 e 101 confirmam o limite escrito na regra.",
+        "A entrada inválida foi identificada na conversão sem ser confundida com quantidade zero."
+      ]
+    }
+  ]
+}

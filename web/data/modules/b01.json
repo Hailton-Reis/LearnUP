@@ -1,0 +1,415 @@
+{
+  "lessons": [
+    {
+      "id": "ambiente-macros-excel",
+      "version": 1,
+      "title": "O ambiente de macros do Excel",
+      "minutes": 15,
+      "device": "universal",
+      "prerequisites": [],
+      "objective": "Distinguir Excel desktop, editor VBA, módulo padrão e arquivo habilitado para macros.",
+      "recall": "Você quer distribuir uma planilha com dados e uma rotina VBA. O arquivo .xlsx comum preserva os dois?",
+      "sections": [
+        {
+          "heading": "Identifique o ambiente",
+          "body": "A planilha contém as células. O editor do Visual Basic contém os módulos de código. No Excel desktop para Windows, o atalho Alt+F11 costuma abrir o editor. A guia Desenvolvedor também permite acessar o editor; sua localização varia com a plataforma. A leitura e os exercícios desta aula funcionam no celular. A execução de VBA precisa de um Excel desktop compatível e da política de macros do seu ambiente."
+        },
+        {
+          "heading": "Guarde o código no formato certo",
+          "body": "Use .xlsm para uma pasta de trabalho que deve preservar macros. Um .xlsx distribui os dados e fórmulas, mas não guarda o projeto VBA. Para o laboratório, salve uma cópia local do arquivo de dados como .xlsm. No editor, localize o projeto dessa cópia pelo nome, escolha Inserir → Módulo e insira o código num módulo padrão."
+        },
+        {
+          "heading": "Leia antes de executar",
+          "body": "Conferir o código em um ambiente autorizado é parte da prática. Os exemplos desta unidade usam apenas dados fictícios. Se a política do computador bloquear macros, faça a previsão no navegador e registre a pendência para quando puder usar um ambiente autorizado. A configuração institucional prevalece sobre instruções genéricas de tutorial."
+        },
+        {
+          "heading": "Mapeie a primeira execução",
+          "body": "Um Sub é um procedimento que executa instruções. O exemplo abaixo mostra uma caixa de mensagem e termina. Com o cursor dentro do procedimento, use Executar Sub/UserForm no editor quando permitido. Compare o texto exibido com a saída esperada."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub MostrarSaudacao()\n    MsgBox \"Conferência iniciada\"\nEnd Sub",
+        "output": "Caixa de mensagem: Conferência iniciada",
+        "environment": "Excel desktop com VBA permitido. Saídas descritas por inspeção do código. Execução em Excel ainda pendente."
+      },
+      "terms": {
+        "workbook": "pasta de trabalho",
+        "module": "módulo",
+        "macro-enabled workbook": "pasta habilitada para macros"
+      },
+      "review": "Descreva os passos entre baixar um .xlsx de dados e ter uma cópia .xlsm com um módulo padrão no projeto correto.",
+      "references": [
+        {
+          "label": "Microsoft Learn · VBA para Office",
+          "url": "https://learn.microsoft.com/pt-br/office/vba/api/overview/"
+        },
+        {
+          "label": "Microsoft Learn · instrução Sub",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/sub-statement"
+        },
+        {
+          "label": "Microsoft Support · trabalhar com macros no Excel para a Web",
+          "url": "https://support.microsoft.com/en-us/office/work-with-vba-macros-in-excel-for-the-web-98784ad0-898c-43aa-a1da-4f0fb5014343"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b01-formato",
+          "skill": "Escolher o formato do arquivo",
+          "type": "choice",
+          "prompt": "Qual formato preserva os dados e o projeto VBA numa pasta de trabalho do Excel?",
+          "hint": "Procure o formato de pasta de trabalho habilitada para macro.",
+          "explanation": "Use .xlsm para salvar a pasta de trabalho com código VBA.",
+          "answer": "3",
+          "options": [
+            {
+              "id": "1",
+              "text": ".csv",
+              "feedback": "CSV guarda texto tabular e não contém um projeto VBA."
+            },
+            {
+              "id": "2",
+              "text": ".xlsx",
+              "feedback": "O formato padrão não preserva macros VBA."
+            },
+            {
+              "id": "3",
+              "text": ".xlsm",
+              "feedback": "Este formato pode guardar o código VBA na pasta de trabalho."
+            }
+          ]
+        },
+        {
+          "id": "b01-ambiente",
+          "skill": "Preparar um laboratório autorizado",
+          "type": "order",
+          "prompt": "Organize o preparo da primeira prática com o arquivo de dados.",
+          "hint": "Primeiro identifique o arquivo que vai hospedar o código.",
+          "explanation": "A cópia guarda o projeto. Depois de inserir e revisar o código, execute no ambiente autorizado.",
+          "language": "VBA",
+          "answer": [
+            "salvar",
+            "modulo",
+            "rodar"
+          ],
+          "items": [
+            {
+              "id": "rodar",
+              "text": "Executar a rotina no Excel autorizado"
+            },
+            {
+              "id": "salvar",
+              "text": "Salvar uma cópia dos dados como .xlsm"
+            },
+            {
+              "id": "modulo",
+              "text": "Inserir um módulo padrão no projeto da cópia e colar o código"
+            }
+          ]
+        },
+        {
+          "id": "b01-politica",
+          "skill": "Respeitar a política de macros",
+          "type": "choice",
+          "prompt": "O Excel da empresa bloqueia o teste. Como você pode continuar praticando?",
+          "hint": "Separe a leitura do código da autorização para rodá-lo.",
+          "explanation": "Faça a previsão com dados fictícios e pratique a execução quando houver um ambiente permitido.",
+          "answer": "1",
+          "options": [
+            {
+              "id": "1",
+              "text": "Estudar o fluxo previsto e guardar a execução para um ambiente autorizado.",
+              "feedback": "Isso permite comparar a lógica sem alterar a política."
+            },
+            {
+              "id": "2",
+              "text": "Alterar o tipo do arquivo para tentar executar do mesmo jeito.",
+              "feedback": "O tipo do arquivo não concede autorização para executar o código."
+            },
+            {
+              "id": "3",
+              "text": "Pedir o compartilhamento de um arquivo produtivo para testar.",
+              "feedback": "Os dados fictícios são suficientes para esta prática."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "vba-sub-e-declaracoes",
+      "version": 1,
+      "title": "Procedimentos e declaração de variáveis",
+      "minutes": 17,
+      "device": "universal",
+      "prerequisites": [
+        "ambiente-macros-excel"
+      ],
+      "objective": "Rastrear um Sub curto, ler declarações Dim e diagnosticar nomes digitados de formas diferentes.",
+      "recall": "Por que guardar um código como \"000123\" em texto mesmo que a linguagem permita convertê-lo em número?",
+      "sections": [
+        {
+          "heading": "Declare o que espera guardar",
+          "body": "Option Explicit fica no início do módulo e exige que os nomes das variáveis sejam declarados. Dim pedido As String guarda o código como texto. Dim quantidade As Long é adequado para contagens inteiras dentro da faixa de Long. No exemplo, cada declaração traz seu próprio As Tipo. Em VBA, Dim a, b As Long declara só b como Long; a fica Variant."
+        },
+        {
+          "heading": "Siga a ordem do Sub",
+          "body": "Sub ... End Sub delimita o procedimento. A cada execução, as linhas de atribuição preenchem os nomes e MsgBox mostra o resultado. O operador & concatena textos. CStr deixa explícita a conversão do valor numérico para texto, sem mudar o tipo da variável quantidade."
+        },
+        {
+          "heading": "Use o compilador para investigar",
+          "body": "Com Option Explicit, um nome como quantiade pode ser apontado como variável não definida. Revise a linha destacada e compare com o Dim. Depois de corrigir o nome, teste a saída, pois o compilador não prova se o valor informado pelo relatório está correto."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub MostrarPedido()\n    Dim pedido As String\n    Dim quantidade As Long\n\n    pedido = \"000123\"\n    quantidade = 3\n    MsgBox pedido & \" | \" & CStr(quantidade)\nEnd Sub",
+        "output": "Caixa de mensagem: 000123 | 3",
+        "environment": "Excel desktop com VBA permitido. Saídas descritas por inspeção do código. Execução em Excel ainda pendente."
+      },
+      "terms": {
+        "procedure": "procedimento",
+        "variable not defined": "variável não definida",
+        "concatenation": "concatenação"
+      },
+      "review": "Sem olhar o exemplo, explique para que servem Option Explicit, Dim e CStr. Qual preserva os zeros de um código?",
+      "references": [
+        {
+          "label": "Microsoft Learn · Option Explicit",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-explicit-statement"
+        },
+        {
+          "label": "Microsoft Learn · declaração Dim",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dim-statement"
+        },
+        {
+          "label": "Microsoft Learn · conversões de tipo",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/type-conversion-functions"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b01-declarar-texto",
+          "skill": "Escolher um tipo VBA",
+          "type": "fill",
+          "prompt": "Complete o tipo da variável pedido para preservar os seis caracteres.",
+          "hint": "O valor é chave em um relatório, sem uso aritmético.",
+          "explanation": "String preserva o código 000123 como texto.",
+          "code": "Dim pedido As ___\npedido = \"000123\"",
+          "answer": "String",
+          "language": "VBA"
+        },
+        {
+          "id": "b01-prever-msg",
+          "skill": "Prever o texto de uma macro",
+          "type": "output",
+          "prompt": "Digite somente o texto exibido na caixa de mensagem.",
+          "hint": "Calcule 2 × 90 e preserve os zeros do identificador.",
+          "explanation": "A multiplicação produz 180 e o operador & junta a chave, o separador e o valor convertido.",
+          "code": "Dim pedido As String\nDim total As Long\npedido = \"000007\"\ntotal = 2 * 90\nMsgBox pedido & \" | \" & CStr(total)",
+          "answer": "000007 | 180",
+          "language": "VBA"
+        },
+        {
+          "id": "b01-nome",
+          "skill": "Diagnosticar o compilador",
+          "type": "choice",
+          "prompt": "Com Option Explicit, Dim quantidade As Long foi declarado. A instrução quantiade = 3 falha. O que corrigir?",
+          "hint": "Compare o nome da declaração com o nome usado na atribuição.",
+          "explanation": "Com Option Explicit, o nome deve corresponder ao declarado no módulo ou no procedimento.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Desligar Option Explicit.",
+              "feedback": "Isso retiraria uma checagem útil e deixaria a grafia errada."
+            },
+            {
+              "id": "2",
+              "text": "Escrever quantidade de modo consistente.",
+              "feedback": "A atribuição passa a usar o nome declarado."
+            },
+            {
+              "id": "3",
+              "text": "Trocar a variável por uma string.",
+              "feedback": "O tipo não corrige a diferença de grafia."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "vba-referencias-explicitas",
+      "version": 1,
+      "title": "Da macro gravada à referência explícita",
+      "minutes": 20,
+      "device": "universal",
+      "prerequisites": [
+        "vba-sub-e-declaracoes"
+      ],
+      "objective": "Explicar onde uma macro lê e escreve, além de preferir referências explícitas a depender da aba selecionada.",
+      "recall": "Se duas abas usam B2 para coisas diferentes, como você garante que a macro consulte a aba Pedidos?",
+      "sections": [
+        {
+          "heading": "Leia a gravação como uma sequência",
+          "body": "O gravador reproduz ações que você executa, como selecionar A1 e digitar um valor. Um trecho Range(\"A1\").Select seguido de ActiveCell.Value2 = \"Total\" depende de contexto e seleção. Ele é útil para descobrir objetos, mas merece revisão antes de reutilizar a rotina em outro arquivo."
+        },
+        {
+          "heading": "Nomeie o destino pelo caminho inteiro",
+          "body": "ThisWorkbook é a pasta em que o código está executando. ActiveWorkbook é a pasta ativa no Excel e pode apontar a outra janela. Em um módulo padrão da cópia .xlsm do laboratório, ThisWorkbook.Worksheets(\"Pedidos\") fixa a aba da própria cópia. Range(\"B2\") qualificado pela variável pedidos aponta para uma célula dessa aba."
+        },
+        {
+          "heading": "Leia e escreva dados com intenção",
+          "body": "Value2 lê ou grava o valor subjacente de uma célula. O laboratório trabalha com inteiros pequenos e dados conhecidos. CLng converte o valor para Long; ele pode arredondar entradas fracionárias e não substitui uma regra de validação. Aqui as entradas fornecidas já são inteiras. Em produção, valide valor ausente, tipo e faixa antes da conversão."
+        },
+        {
+          "heading": "Teste repetição e contexto",
+          "body": "O procedimento abaixo sempre escreve em D2. Execute duas vezes e observe que não surge uma nova linha. Se mudar a quantidade em B2 de 3 para 0, o subtotal passa de 3870 para zero. O teste cobre tanto a regra do cálculo quanto a estabilidade do destino. Faça a execução apenas na cópia fictícia."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub ConferirPedido()\n    Dim pedidos As Worksheet\n    Dim quantidade As Long\n    Dim precoCentavos As Long\n    Dim totalCentavos As Long\n\n    Set pedidos = ThisWorkbook.Worksheets(\"Pedidos\")\n    quantidade = CLng(pedidos.Range(\"B2\").Value2)\n    precoCentavos = CLng(pedidos.Range(\"C2\").Value2)\n    totalCentavos = quantidade * precoCentavos\n    pedidos.Range(\"D2\").Value2 = totalCentavos\n    MsgBox \"Total em centavos: \" & CStr(totalCentavos), vbInformation\nEnd Sub",
+        "output": "Com B2 = 3 e C2 = 1290, Pedidos!D2 recebe 3870.",
+        "environment": "Excel desktop com VBA permitido. Saídas descritas por inspeção do código. Execução em Excel ainda pendente."
+      },
+      "terms": {
+        "active workbook": "pasta ativa",
+        "worksheet": "planilha ou aba",
+        "range": "intervalo de células"
+      },
+      "review": "Reescreva em voz alta “gravar em D2” indicando também a pasta de trabalho e a aba. Qual parte evita usar a aba ativa por engano?",
+      "references": [
+        {
+          "label": "Microsoft Learn · ThisWorkbook",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.thisworkbook"
+        },
+        {
+          "label": "Microsoft Learn · Worksheet.Range",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.range"
+        },
+        {
+          "label": "Microsoft Learn · Range.Value2",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b01-pasta-origem",
+          "skill": "Identificar a pasta correta",
+          "type": "choice",
+          "prompt": "O código está na cópia do laboratório. Outra pasta de trabalho está ativa. Qual referência aponta para a cópia que contém o código?",
+          "hint": "Procure a referência à pasta que hospeda a rotina.",
+          "explanation": "A rotina usa ThisWorkbook e depois escolhe explicitamente Worksheets(\"Pedidos\").",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "ActiveWorkbook",
+              "feedback": "Isso aponta para a pasta ativa, que pode ser outra."
+            },
+            {
+              "id": "2",
+              "text": "ThisWorkbook",
+              "feedback": "Aponta para a pasta do código."
+            },
+            {
+              "id": "3",
+              "text": "ActiveSheet",
+              "feedback": "Isso aponta a aba selecionada, e não a pasta que guarda o código."
+            }
+          ]
+        },
+        {
+          "id": "b01-qualificar",
+          "skill": "Ler célula na aba definida",
+          "type": "fill",
+          "prompt": "Complete com o nome da variável que aponta para a aba Pedidos.",
+          "hint": "Use a referência guardada pelo Set.",
+          "explanation": "pedidos.Range(\"B2\") aponta para B2 da aba Pedidos sem ler a aba selecionada por acidente.",
+          "code": "Dim pedidos As Worksheet\nSet pedidos = ThisWorkbook.Worksheets(\"Pedidos\")\nMsgBox ___.Range(\"B2\").Value2",
+          "answer": "pedidos",
+          "language": "VBA"
+        },
+        {
+          "id": "b01-repetir",
+          "skill": "Avaliar o efeito de repetir",
+          "type": "choice",
+          "prompt": "A rotina grava totalCentavos em pedidos.Range(\"D2\").Value2. O que acontece ao executar duas vezes com os mesmos dados?",
+          "hint": "Identifique se o código adiciona uma linha ou atribui um valor ao mesmo endereço.",
+          "explanation": "A atribuição substitui o conteúdo de D2 sem acumular nem adicionar uma linha.",
+          "answer": "3",
+          "options": [
+            {
+              "id": "1",
+              "text": "Aparecem duas linhas de saída.",
+              "feedback": "O código escreve em um endereço fixo e não insere linhas."
+            },
+            {
+              "id": "2",
+              "text": "O valor é duplicado em D2.",
+              "feedback": "O cálculo lê os mesmos dados e substitui o resultado de D2."
+            },
+            {
+              "id": "3",
+              "text": "D2 recebe o mesmo subtotal nas duas execuções.",
+              "feedback": "O endereço e o cálculo são os mesmos nas duas execuções."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "macro-pedido-excel",
+      "title": "Primeira macro numa planilha de pedidos",
+      "summary": "Prepare uma cópia .xlsm, escreva uma macro com destino explícito e compare dois resultados.",
+      "device": "external_environment_required",
+      "minutes": 35,
+      "prerequisites": [
+        "vba-referencias-explicitas"
+      ],
+      "environment": "Excel desktop com suporte e autorização para VBA. O arquivo inicial é um .xlsx com dados fictícios e sem macros. A execução em Excel ainda precisa ser validada.",
+      "files": [
+        {
+          "path": "projects/b01/pedidos_vba.xlsx",
+          "label": "Baixar planilha de prática"
+        }
+      ],
+      "steps": [
+        "Abra o .xlsx e salve uma cópia local como .xlsm. Confira se a aba Pedidos contém o código 000123 em A2, a quantidade 3 em B2 e o preço 1290 centavos em C2.",
+        "Insira um módulo padrão no projeto da cópia. Escreva Option Explicit e um Sub que aponte para ThisWorkbook.Worksheets(\"Pedidos\").",
+        "Leia B2 e C2, multiplique os valores e atribua o resultado a D2. Confirme que D2 contém 3870 e que A2 continua 000123.",
+        "Execute com B2 = 0. O total deve ser zero. Repita a macro sem alterar a entrada e verifique que ela só grava a célula D2."
+      ],
+      "reference": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub ConferirPedido()\n    Dim pedidos As Worksheet\n    Dim quantidade As Long\n    Dim precoCentavos As Long\n    Dim totalCentavos As Long\n\n    Set pedidos = ThisWorkbook.Worksheets(\"Pedidos\")\n    quantidade = CLng(pedidos.Range(\"B2\").Value2)\n    precoCentavos = CLng(pedidos.Range(\"C2\").Value2)\n    totalCentavos = quantidade * precoCentavos\n    pedidos.Range(\"D2\").Value2 = totalCentavos\n    MsgBox \"Total em centavos: \" & CStr(totalCentavos), vbInformation\nEnd Sub",
+        "output": "Pedidos!D2 recebe o total em centavos.",
+        "environment": "Excel desktop com VBA permitido. Saídas descritas por inspeção do código. Execução em Excel ainda pendente."
+      },
+      "cases": [
+        {
+          "label": "Quantidade 3 e preço de 1290",
+          "output": "Pedidos!A2 = 000123\nPedidos!D2 = 3870"
+        },
+        {
+          "label": "Quantidade zero",
+          "output": "Pedidos!A2 = 000123\nPedidos!D2 = 0"
+        }
+      ],
+      "checklist": [
+        "O código está em um módulo padrão da cópia de prática .xlsm.",
+        "A macro indica a aba Pedidos e lê B2/C2 sem depender da seleção.",
+        "Os dois totais foram conferidos no Excel e a segunda execução preservou a estrutura da planilha."
+      ]
+    }
+  ]
+}

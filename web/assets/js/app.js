@@ -39,6 +39,10 @@ const esc = value => String(value).replace(/[&<>"']/g, symbol =>
 const routeTo = (page = "", id = "") => "#/" + page + (id ? "/" + encodeURIComponent(id) : "");
 const lessonLink = lesson => routeTo("aula", lesson.id);
 
+function trackForLesson(id) {
+  return catalog.tracks.find(track => track.modules.some(module => module.lessons.includes(id)));
+}
+
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 }
@@ -87,22 +91,30 @@ function trackCards() {
     <span class="card-symbol">${icon(track.icon)}</span>
     <h3>${esc(track.title)}</h3><p>${esc(track.description)}</p>
     ${track.status === "publicado"
-      ? button(routeTo("cursos", track.id), "Abrir trilha", "button--plain", true)
+      ? `<p class="meta">${track.modules.length} ${track.modules.length === 1 ? "módulo" : "módulos"} · ${track.modules.flatMap(module => module.lessons).length} aulas</p>
+        ${button(routeTo("cursos", track.id), "Abrir trilha", "button--plain", true)}`
       : '<span class="badge">Planejado</span>'}
   </article>`).join("")}</div>`;
 }
 
 function home() {
-  const next = catalog.lessons.find(lesson => !state.completed.includes(lesson.id));
+  const track = trackForLesson(state.lastLesson) ?? catalog.tracks[0];
+  const trackLessons = new Set(track.modules.flatMap(module => module.lessons));
+  const next = catalog.lessons.find(lesson => trackLessons.has(lesson.id) && !state.completed.includes(lesson.id));
   const resume = catalog.lessons.find(lesson => lesson.id === state.lastLesson && !state.completed.includes(lesson.id)) ?? next;
-  const action = resume ? button(lessonLink(resume), state.lastLesson === resume.id ? "Retomar aula" : "Começar a estudar",
-    "button--hero", true) : button(routeTo("laboratorio"), "Abrir miniprojeto", "button--hero", true);
-  const current = resume?.title ?? catalog.projects[0].title;
+  const project = [...track.modules].reverse().map(module => catalog.projects.find(item => item.id === module.project))
+    .find(item => !state.projects.includes(item.id));
+  const action = resume
+    ? button(lessonLink(resume), state.lastLesson === resume.id ? "Retomar aula" : "Começar a estudar", "button--hero", true)
+    : project ? button(routeTo("laboratorio", project.id), "Abrir miniprojeto", "button--hero", true)
+      : button(routeTo("cursos"), "Escolher outra trilha", "button--hero", true);
+  const current = resume?.title ?? project?.title ?? "Você concluiu os módulos disponíveis desta trilha";
+  const minutes = resume?.minutes ?? project?.minutes;
   return `<section class="hero">
       <div class="hero-copy">
-        <span class="hero-label">Python e lógica · primeiros passos</span>
+        <span class="hero-label">${esc(track.title)}</span>
         <h1>Aprenda a automatizar.</h1>
-        <p>${esc(current)} · ${resume?.minutes ?? catalog.projects[0].minutes} min</p>
+        <p>${esc(current)}${minutes ? ` · ${minutes} min` : ""}</p>
         ${action}
       </div>
       <div class="flow" aria-label="Exemplo de entrada, processamento e saída">
@@ -140,10 +152,13 @@ function courses(trackId) {
 
 function codeBlock(code, label = "Python") {
   const lines = String(code).split("\n").map(line => {
-    if (label !== "Python") return esc(line);
-    return line.split(/(#.*|'[^']*'|"[^"]*"|\bprint\b)/g).map((part, index) => {
+    if (!["Python", "VBA"].includes(label)) return esc(line);
+    const tokens = label === "Python" ? /(#.*|'[^']*'|"[^"]*"|\bprint\b)/g
+      : /("(?:""|[^"])*"|'.*|\b(?:Option Explicit|Public Sub|End Sub|Dim|Set|As|MsgBox|CLng|CStr)\b)/gi;
+    return line.split(tokens).map((part, index) => {
       if (index % 2 === 0) return esc(part);
-      const syntax = part.startsWith("#") ? "comment" : part === "print" ? "call" : "string";
+      const syntax = part.startsWith("#") || (label === "VBA" && part.startsWith("'"))
+        ? "comment" : /^[\x22\x27]/.test(part) ? "string" : "call";
       return `<span class="syntax-${syntax}">${esc(part)}</span>`;
     }).join("");
   }).join("\n");
@@ -175,7 +190,7 @@ function exerciseForm(exercise, index) {
     <p class="meta">${index + 1} · ${exerciseLabels[exercise.type]} · ${esc(exercise.skill)}</p>
     <fieldset>
       <legend>${esc(exercise.prompt)}</legend>
-      ${exercise.code ? codeBlock(exercise.code) : ""}
+      ${exercise.code ? codeBlock(exercise.code, exercise.language ?? "Python") : ""}
       ${control}
     </fieldset>
     <div class="toolbar">
@@ -217,7 +232,8 @@ function lessonPage(lesson) {
         <h2>Antes de começar</h2><p>${esc(lesson.recall)}</p>
         ${lesson.sections.map(lessonSection).join("")}
         <h2>Exemplo resolvido</h2>
-        ${codeBlock(lesson.example.code)}
+        ${lesson.example.environment ? `<p class="muted">${esc(lesson.example.environment)}</p>` : ""}
+        ${codeBlock(lesson.example.code, lesson.example.language)}
         ${codeBlock(lesson.example.output, "Saída esperada")}
         ${traceTable(lesson.trace)}
         <h2>Inglês técnico</h2>
@@ -254,6 +270,15 @@ function practice(id) {
   }
   const latest = latestAttempts(state);
   const errors = list.filter(item => latest.get(item.id)?.correct === false);
+  const published = catalog.tracks.filter(track => track.status === "publicado");
+  const track = published.find(item => item.id === id);
+  const visible = track ? catalog.lessons
+    .filter(lesson => trackForLesson(lesson.id) === track).flatMap(lesson => lesson.exercises) : list;
+  const filters = `<nav class="toolbar practice-filters" aria-label="Filtrar exercícios por trilha">
+    ${[["", "Todas"], ...published.map(item => [item.id, item.title])].map(([key, label]) =>
+      `<a class="button ${(track?.id ?? "") === key ? "" : "button--plain"}"
+        href="${routeTo("praticar", key)}"${(track?.id ?? "") === key ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
+    </nav>`;
   const review = errors.length ? `<div class="grid">${errors.map(item => `<article class="card">
     <h3>${esc(item.skill)}</h3><p>${esc(item.prompt)}</p>
     ${button(routeTo("praticar", item.id), "Refazer exercício", "button--plain")}
@@ -261,7 +286,7 @@ function practice(id) {
 
   return heading("Praticar", "Refaça questões ou escolha uma habilidade para recuperar de memória.") +
     section("Para revisar", review) +
-    section("Por habilidade", `<div class="module"><ul class="lesson-list">${list.map(item =>
+    section("Por habilidade", filters + `<div class="module"><ul class="lesson-list">${visible.map(item =>
       `<li><a class="lesson-link" href="${routeTo("praticar", item.id)}">
         ${icon("target")}<span>${esc(item.skill)}</span><span class="duration">${exerciseLabels[item.type]}</span>
       </a></li>`).join("")}</ul></div>`);
@@ -285,17 +310,17 @@ function lab(id) {
     <div class="reader-main">
       <section class="lesson-body">
         <p class="meta"><span class="badge">${deviceLabels[project.device]}</span> ${project.minutes} min</p>
-        <p>Você pode resolver no papel ou no celular. Use Python instalado no PC para rodar o arquivo e conferir os dois casos.</p>
+        <p>${esc(project.environment)}</p>
         <h2>Seu desafio</h2><ol>${project.steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol>
         <div class="toolbar">
-          <a class="button" href="./${esc(project.starter)}" download>Baixar arquivo inicial</a>
+          ${project.files.map(file => `<a class="button" href="./${esc(file.path)}" download>${esc(file.label)}</a>`).join("")}
           ${done ? "" : `<button type="button" class="button button--plain" data-pending="${esc(id)}" aria-pressed="${queued}">${queued ? "Retirar da lista do PC" : "Guardar para o PC"}</button>`}
         </div>
       </section>
       <section class="lesson-body">
         <h2>Confira suas saídas</h2>
         ${project.cases.map(test => codeBlock(test.output, test.label)).join("")}
-        <details><summary>Ver solução de referência</summary>${codeBlock(project.reference.code)}</details>
+        <details><summary>Ver solução de referência</summary>${codeBlock(project.reference.code, project.reference.language)}</details>
       </section>
       <form class="lesson-body" data-project="${esc(id)}">
         <h2>Critérios de entrega</h2>
@@ -366,7 +391,7 @@ function render({ focus = false } = {}) {
   nav.innerHTML = `<ul class="nav-list">${navigation.map(([key, label, symbol]) =>
     `<li><a class="nav-link" href="${routeTo(key)}"${key === navPage ? ' aria-current="page"' : ""}>
       ${icon(symbol)}<span>${label}</span></a></li>`).join("")}</ul>`;
-  document.querySelector("#breadcrumb").textContent = lesson && page === "aula" ? "Cursos / Python e lógica" : active?.[1] ?? "LearnUP";
+  document.querySelector("#breadcrumb").textContent = lesson && page === "aula" ? `Cursos / ${trackForLesson(lesson.id).title}` : active?.[1] ?? "LearnUP";
   const pages = { "": home, cursos: courses, praticar: practice, laboratorio: lab, progresso: progressPage };
   if (page === "aula" && lesson) {
     if (state.lastLesson !== lesson.id) save({ ...state, lastLesson: lesson.id });
@@ -562,12 +587,24 @@ document.querySelector(".skip-link").addEventListener("click", event => {
   main.scrollIntoView();
 });
 
+async function loadJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Falha ao carregar o currículo.");
+  return response.json();
+}
+
 async function start() {
   setTheme();
   try {
-    const response = await fetch(new URL("../../data/curriculum.json", import.meta.url));
-    if (!response.ok) throw new Error("Falha ao carregar o currículo.");
-    catalog = await response.json();
+    const indexUrl = new URL("../../data/curriculum.json", import.meta.url);
+    const index = await loadJson(indexUrl);
+    const modules = await Promise.all(index.tracks.flatMap(track => track.modules)
+      .map(module => loadJson(new URL(module.source, indexUrl))));
+    catalog = {
+      ...index,
+      lessons: modules.flatMap(module => module.lessons),
+      projects: modules.flatMap(module => module.projects)
+    };
   } catch {
     main.innerHTML = heading("As trilhas não carregaram", "Confira a conexão e tente novamente.") +
       '<button type="button" class="button" id="retry">Tentar novamente</button>';

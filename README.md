@@ -2,14 +2,20 @@
 
 ## Plataforma web
 
-A branch **web/mvp** segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). A primeira entrega inclui o módulo A01 de Python (três aulas, nove exercícios e o miniprojeto de conferência de pedidos). VBA e SAP aparecem no catálogo como trilhas planejadas. A execução dos exemplos e do projeto é feita pelo estudante num Python local. As questões interativas usam avaliação estática no navegador.
+A branch **web/mvp** segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). O catálogo tem quatro módulos, 12 aulas, 36 exercícios e quatro laboratórios.
+
+- **Python A01 e A02.** Primeiros passos, tipos, conversões e conferência de totais e limites.
+- **VBA B01.** Ambiente de macros, módulos, declarações e referência explícita à planilha. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
+- **SAP C01.** ERP, contexto da sessão, filtros, conciliação e divergências com arquivos CSV fictícios. A prática não abre conexão com SAP.
+
+As questões usam avaliação estática no navegador. Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
 
 Execute na raiz do repositório:
 
     python3 -m http.server 3000 --directory web
     python3 tools/validate_web.py
 
-Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisitos, questões e saídas de referência dos exemplos. Os arquivos em `web/data/` guardam o currículo, as lições e os exercícios. `web/assets/js/` contém a interface e a persistência. `web/projects/` contém os arquivos iniciais para baixar.
+Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisitos, questões e saídas de referência dos exemplos. O índice `web/data/curriculum.json` lista as trilhas e os módulos. Cada arquivo em `web/data/modules/` contém suas lições, exercícios e laboratório. `web/assets/js/` contém a interface e a persistência. `web/projects/` contém os arquivos iniciais para baixar.
 
 O progresso e o tema são locais à origem e ao navegador. Em **Progresso**, exporte um JSON para trocar de dispositivo ou fazer backup. A importação oferece mesclar ou substituir após validar o arquivo. Downloads e referências são servidos com caminhos compatíveis com Pages.
 

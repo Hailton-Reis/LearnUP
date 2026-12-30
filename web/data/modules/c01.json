@@ -1,0 +1,440 @@
+{
+  "lessons": [
+    {
+      "id": "sap-erp-e-processos",
+      "version": 1,
+      "title": "ERP, processos e fontes de dados",
+      "minutes": 16,
+      "device": "universal",
+      "prerequisites": [],
+      "objective": "Relacionar um relatório ao processo que o produz e escolher a fonte adequada antes de automatizar.",
+      "recall": "Um pedido de compra, um recebimento e um lançamento contábil são evidências do mesmo evento?",
+      "sections": [
+        {
+          "heading": "Comece pelo fato que o relatório responde",
+          "body": "Um ERP reúne processos e registros de diferentes áreas. Em uma compra, o pedido registra o compromisso com um fornecedor, o recebimento registra a chegada do material e o lançamento contábil registra o efeito financeiro. As etapas se relacionam, mas cada uma tem seu próprio momento, chave e granularidade. Para saber o que foi recebido, o total do pedido pode ser insuficiente."
+        },
+        {
+          "heading": "Use os nomes dos módulos como mapa",
+          "body": "MM costuma aparecer em compras e gestão de materiais. SD participa de vendas, entregas e faturamento. FI trata registros contábeis. Num processo real as áreas se conectam e os códigos de transação ou aplicativos variam conforme a configuração. Antes de escolher uma fonte, escreva a pergunta de negócio e identifique qual documento é a evidência apropriada."
+        },
+        {
+          "heading": "Separe o sistema da interface",
+          "body": "SAP ECC e SAP S/4HANA são gerações de ERP. SAP GUI é uma interface cliente, e SAP Fiori oferece experiências via aplicativos, normalmente no navegador. Algumas tarefas têm caminhos diferentes ou coexistem. A existência de um botão em um ambiente não prova que a mesma função existe, ou está autorizada, em outro. Confirme sistema, interface e permissão antes de planejar automação."
+        },
+        {
+          "heading": "Defina unidade de análise e chave",
+          "body": "“Quantos pedidos há?” exige contar pedidos distintos. “Quantos itens de pedido há?” exige contar linhas na granularidade pedido + item. Um pedido com os itens 00010 e 00020 conta uma vez na primeira pergunta e duas na segunda. Declare a unidade antes de remover duplicatas."
+        }
+      ],
+      "example": {
+        "language": "Dados de exemplo",
+        "code": "Pedido fictício 000123\nItem 00010 · material A · entrada esperada: 5\nItem 00020 · material B · entrada esperada: 2",
+        "output": "1 pedido distinto; 2 itens de pedido; quantidade pedida 7. O recebimento não foi informado.",
+        "environment": "Cenário fictício para leitura e conferência. A prática usa arquivos locais, sem conexão com SAP."
+      },
+      "terms": {
+        "purchase order": "pedido de compra",
+        "goods receipt": "recebimento de mercadoria",
+        "line item": "item de documento"
+      },
+      "review": "Para responder “quanto chegou ao estoque ontem?”, explique por que o relatório de pedidos pode incluir quantidades ainda não recebidas.",
+      "references": [
+        {
+          "label": "SAP · o que é ERP e quais processos integra",
+          "url": "https://www.sap.com/brazil/resources/what-is-erp"
+        },
+        {
+          "label": "SAP Help Portal · documentação SAP S/4HANA",
+          "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c01-fonte",
+          "skill": "Escolher a evidência",
+          "type": "choice",
+          "prompt": "Qual registro responde diretamente se as 5 unidades chegaram ao estoque?",
+          "hint": "Procure um registro gerado quando a chegada foi registrada.",
+          "explanation": "Recebimento e pedido têm significados diferentes. Compare referências entre os documentos se precisar dos dois.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "O pedido emitido.",
+              "feedback": "Ele informa a intenção, mas não confirma a chegada."
+            },
+            {
+              "id": "2",
+              "text": "O registro de recebimento.",
+              "feedback": "Ele é a evidência do evento de chegada."
+            },
+            {
+              "id": "3",
+              "text": "O nome do fornecedor.",
+              "feedback": "O cadastro não confirma um evento de entrega."
+            }
+          ]
+        },
+        {
+          "id": "c01-granularidade",
+          "skill": "Escolher a unidade de análise",
+          "type": "choice",
+          "prompt": "Dois itens têm o mesmo pedido, mas números de item diferentes. Você precisa de um total por item. Qual chave é apropriada?",
+          "hint": "Use uma chave que permita preservar os dois itens.",
+          "explanation": "Se o resultado é por item de pedido, use a combinação que identifica cada linha nessa granularidade.",
+          "answer": "1",
+          "options": [
+            {
+              "id": "1",
+              "text": "Pedido + item.",
+              "feedback": "A combinação diferencia as duas linhas do mesmo pedido."
+            },
+            {
+              "id": "2",
+              "text": "Somente pedido.",
+              "feedback": "Isso faria as linhas distintas parecerem duplicadas."
+            },
+            {
+              "id": "3",
+              "text": "Somente valor.",
+              "feedback": "Valores iguais podem aparecer em itens diferentes."
+            }
+          ]
+        },
+        {
+          "id": "c01-interface",
+          "skill": "Distinguir interface e ERP",
+          "type": "choice",
+          "prompt": "Uma equipe usa SAP GUI e outra Fiori. Qual conclusão é justificável?",
+          "hint": "Identifique separadamente sistema, interface e processo.",
+          "explanation": "A equipe deve verificar o ambiente e a tarefa concreta antes de replicar um fluxo.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Os dois ambientes necessariamente têm as mesmas transações.",
+              "feedback": "Disponibilidade e caminhos dependem de versão, apps e autorização."
+            },
+            {
+              "id": "2",
+              "text": "São interfaces diferentes; confirme sistema e permissões da tarefa.",
+              "feedback": "A interface não garante o mesmo conjunto de ações."
+            },
+            {
+              "id": "3",
+              "text": "Fiori é o mesmo componente que FI.",
+              "feedback": "Fiori é uma experiência de uso; FI designa processos contábeis."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "sap-sessao-e-filtros",
+      "version": 1,
+      "title": "Sessão, mandante e filtros de uma extração",
+      "minutes": 18,
+      "device": "universal",
+      "prerequisites": [
+        "sap-erp-e-processos"
+      ],
+      "objective": "Registrar o contexto de uma consulta e decidir quando dois relatórios de SAP podem ser comparados.",
+      "recall": "Dois CSVs têm os mesmos cabeçalhos. Um veio de homologação e um de produção. Você os somaria no mesmo indicador?",
+      "sections": [
+        {
+          "heading": "Valide o ambiente antes de consultar",
+          "body": "Sistema, mandante e sessão fazem parte do contexto operacional. O mandante identifica um contexto lógico de dados dentro do sistema. Uma sessão é a instância aberta em que você está trabalhando. Duas sessões podem ter contextos distintos. Antes de iniciar uma consulta autorizada, confirme o ambiente e o mandante esperados. Para estudos e primeiras validações, use dados fictícios ou homologação autorizada."
+        },
+        {
+          "heading": "Documente a origem e a seleção",
+          "body": "Guarde junto à extração qual relatório foi usado, intervalo de datas, centro, status, granularidade e total de referência. Dois arquivos com as mesmas colunas podem ter filtros distintos. Um relatório de todos os pedidos inclui linhas que um recorte de pedidos em aberto exclui. A comparação de contagens só é válida quando o escopo é conhecido."
+        },
+        {
+          "heading": "Preserve o dado bruto",
+          "body": "Mantenha uma cópia da extração e realize normalização em outra. IDs ficam como texto. Datas e valores precisam de formato conhecido. Em um CSV brasileiro, o separador de ponto e vírgula é comum, mas não é uma garantia. No laboratório, data usa AAAA-MM-DD, o delimitador é ; e o valor é armazenado como centavos inteiros."
+        },
+        {
+          "heading": "O que a autorização permite",
+          "body": "O fato de a interface permitir ver um relatório não significa que qualquer rotina de extração esteja autorizada. O SAP GUI Scripting depende de configuração e da política da organização. Nesta unidade você decide o recorte e confere cópias simuladas. A prática não inclui credenciais, transações da empresa, gravação no ERP ou configuração de permissões."
+        }
+      ],
+      "example": {
+        "language": "Ficha de extração",
+        "code": "Relatório de pedidos · sistema sintético TST · mandante de treino 900\nCritério: data de emissão | período: 2026-09-01 a 2026-09-30\nCentro: N01 | status: ABERTO | unidade: pedido\nArquivo: lote_a.csv | linhas exportadas: 2 | subtotal bruto: 20500 centavos",
+        "output": "A comparação precisa usar o mesmo relatório, regra de data, centro, status e unidade de análise.",
+        "environment": "Cenário fictício para leitura e conferência. A prática usa arquivos locais, sem conexão com SAP."
+      },
+      "terms": {
+        "client": "mandante",
+        "selection criteria": "critérios de seleção",
+        "raw export": "extração bruta"
+      },
+      "review": "Liste quais campos conferiria antes de abrir duas exportações para a mesma conciliação. Inclua o tipo de data que delimita o período.",
+      "references": [
+        {
+          "label": "SAP Help Portal · documentação por versão",
+          "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"
+        },
+        {
+          "label": "SAP · documentação de GUI Scripting",
+          "url": "https://help.sap.com/docs/SUPPORT_CONTENT/nwtech/3362694245.html"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c01-registrar-origem",
+          "skill": "Ordenar uma extração conferível",
+          "type": "order",
+          "prompt": "Ordene a preparação de um relatório fictício de vendas.",
+          "hint": "Sem saber o recorte, a comparação de contagens fica ambígua.",
+          "explanation": "Fixe o contexto e os filtros, preserve a cópia de origem e depois reconcilie a saída.",
+          "language": "Processo",
+          "answer": [
+            "escopo",
+            "salvar",
+            "conferir"
+          ],
+          "items": [
+            {
+              "id": "conferir",
+              "text": "Comparar contagem e subtotal obtidos com a referência do relatório"
+            },
+            {
+              "id": "escopo",
+              "text": "Confirmar sistema, mandante, relatório, filtros e unidade de análise"
+            },
+            {
+              "id": "salvar",
+              "text": "Salvar a extração bruta e registrar o recorte aplicado"
+            }
+          ]
+        },
+        {
+          "id": "c01-filtros",
+          "skill": "Reconhecer escopos diferentes",
+          "type": "choice",
+          "prompt": "Um arquivo usa data de emissão; outro usa data de lançamento. Ambos registram setembro. Qual decisão cabe primeiro?",
+          "hint": "Pergunte qual evento cada coluna de data representa.",
+          "explanation": "Igualdade de mês não garante igualdade de escopo. Documente a base de data e alinhe os filtros.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Somar por terem o mesmo mês.",
+              "feedback": "Um mesmo mês pode conter documentos diferentes quando o evento de data muda."
+            },
+            {
+              "id": "2",
+              "text": "Comparar o significado da data e refazer a extração se necessário.",
+              "feedback": "O recorte precisa ser equivalente antes de conciliar."
+            },
+            {
+              "id": "3",
+              "text": "Eliminar datas e comparar só a contagem.",
+              "feedback": "Isso elimina a evidência do critério divergente."
+            }
+          ]
+        },
+        {
+          "id": "c01-ambiente",
+          "skill": "Confirmar o contexto de uma consulta",
+          "type": "choice",
+          "prompt": "A sessão aberta indica outro mandante. Como proceder?",
+          "hint": "O mandante e a sessão fazem parte da proveniência.",
+          "explanation": "Confirme o contexto autorizado primeiro. Mesmas telas e colunas não comprovam a origem dos dados.",
+          "answer": "3",
+          "options": [
+            {
+              "id": "1",
+              "text": "Rodar a consulta e retirar registros estranhos depois.",
+              "feedback": "A sessão pode apontar para outro contexto de dados."
+            },
+            {
+              "id": "2",
+              "text": "Continuar porque o visual é o mesmo.",
+              "feedback": "Interface semelhante não confirma o ambiente."
+            },
+            {
+              "id": "3",
+              "text": "Interromper e confirmar a sessão autorizada.",
+              "feedback": "A origem precisa ser validada antes da consulta."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "sap-conciliacao-segura",
+      "version": 1,
+      "title": "Conciliação e divergências",
+      "minutes": 21,
+      "device": "universal",
+      "prerequisites": [
+        "sap-sessao-e-filtros"
+      ],
+      "objective": "Distinguir uma repetição idêntica de uma divergência e documentar uma conciliação de duas extrações.",
+      "recall": "Uma mesma chave tem R$ 85,00 em um lote e R$ 95,00 no outro. Qual valor deveria entrar no relatório?",
+      "sections": [
+        {
+          "heading": "Reconcilie antes de automatizar",
+          "body": "Confira a unidade de análise, as chaves e os totais brutos. Se o contrato do relatório prevê uma linha por pedido, identifique pedidos repetidos entre os lotes. O mesmo identificador com os mesmos campos de negócio pode representar uma repetição. Em arquivos por item, dois itens do mesmo pedido continuam sendo linhas distintas."
+        },
+        {
+          "heading": "Classifique a divergência",
+          "body": "Para este exercício, o pedido é único no recorte e precisa manter status, data e valor. Se a mesma chave traz valores diferentes nos lotes e não existe uma regra oficial de precedência, coloque-a numa fila de divergências. Registrar as duas versões permite conferir na origem. Escolher o maior, o último arquivo ou a primeira ocorrência inventaria uma regra ausente."
+        },
+        {
+          "heading": "Compare números em etapas",
+          "body": "O total bruto dos dois lotes serve para detectar erros de importação. O total consolidado é calculado após aplicar a regra da chave. Quando houver conflito, separe o subtotal sem conflitos e marque o consolidado como pendente. Compare a contagem, o subtotal e amostras de chaves. Isso é mais verificável que confiar apenas no total final."
+        },
+        {
+          "heading": "Prepare uma rotina repetível",
+          "body": "Guarde os lotes brutos para reprocessar. Anote a regra, o total bruto, o conjunto de chaves aceitas, os conflitos e o subtotal. É possível praticar tudo em planilha com arquivos fictícios. A futura automação deve reproduzir o critério de aceitação já testado, em vez de decidir sozinha qual origem é a correta."
+        }
+      ],
+      "example": {
+        "language": "Conciliação fictícia",
+        "code": "Lote A: 000123 = 12000; 000124 = 8500\nLote B: 000124 = 8500; 000125 = 14000\nRegra: uma linha por pedido no mesmo recorte; repetições idênticas contam uma vez.",
+        "output": "Bruto: 4 linhas e 43000 centavos.\nConsolidado: 3 pedidos e 34500 centavos.",
+        "environment": "Cenário fictício para leitura e conferência. A prática usa arquivos locais, sem conexão com SAP."
+      },
+      "terms": {
+        "reconciliation": "conciliação",
+        "duplicate": "repetição na chave definida",
+        "exception log": "registro de divergências"
+      },
+      "review": "Se a linha 000124 do lote B trouxer 9500 centavos, cite o status correto do consolidado e os valores que deve registrar para investigação.",
+      "references": [
+        {
+          "label": "SAP Help Portal · consulte o significado dos campos na versão do seu sistema",
+          "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c01-total",
+          "skill": "Calcular o consolidado",
+          "type": "output",
+          "prompt": "Lote A contém 000123 = 12000 e 000124 = 8500. Lote B contém 000124 = 8500 e 000125 = 14000. Digite o total consolidado em centavos, sem separador.",
+          "hint": "Some apenas uma ocorrência de 000124. Use 12000 + 8500 + 14000.",
+          "explanation": "000124 é repetição idêntica. Remover uma ocorrência reduz 43000 para 34500 centavos.",
+          "code": "contar uma vez por pedido dentro do mesmo recorte",
+          "answer": "34500",
+          "language": "Regra de negócio"
+        },
+        {
+          "id": "c01-conflito",
+          "skill": "Tratar um conflito sem regra de precedência",
+          "type": "choice",
+          "prompt": "000124 aparece com 8500 e 9500. Qual ação deixa a conciliação auditável?",
+          "hint": "Preserve o que veio de cada lote antes de tomar uma decisão.",
+          "explanation": "O conflito exige verificar a origem. Apresente um subtotal separado dos itens sem conflito.",
+          "answer": "3",
+          "options": [
+            {
+              "id": "1",
+              "text": "Escolher sempre 9500.",
+              "feedback": "Não há regra que justifique escolher o maior valor."
+            },
+            {
+              "id": "2",
+              "text": "Excluir 000124 e marcar o total como definitivo.",
+              "feedback": "A exclusão esconderia uma pendência que afeta o total."
+            },
+            {
+              "id": "3",
+              "text": "Registrar ambas as versões e marcar a chave para conferência.",
+              "feedback": "A decisão fica rastreável e o consolidado pode ser sinalizado como pendente."
+            }
+          ]
+        },
+        {
+          "id": "c01-controle",
+          "skill": "Verificar a reprodutibilidade",
+          "type": "choice",
+          "prompt": "Ao reprocessar os mesmos lotes, qual evidência é mais útil?",
+          "hint": "Pense em controles de entrada, saída e exceções.",
+          "explanation": "Registre a contagem e o subtotal, preserve a origem e confirme que divergências continuam rastreáveis.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "A rotina terminou sem erro.",
+              "feedback": "Isso não demonstra que os dados de saída foram reconciliados."
+            },
+            {
+              "id": "2",
+              "text": "Contagens, totais e lista de divergências permanecem coerentes com os critérios.",
+              "feedback": "Esses resultados permitem comparar e investigar uma falha."
+            },
+            {
+              "id": "3",
+              "text": "O arquivo final ficou maior.",
+              "feedback": "Tamanho de arquivo não comprova a qualidade do resultado."
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "conciliar-exportacoes-sap",
+      "title": "Concilie dois lotes SAP fictícios",
+      "summary": "Confira a origem, preserve chaves e diferencie repetição idêntica de conflito.",
+      "device": "universal",
+      "minutes": 30,
+      "prerequisites": [
+        "sap-conciliacao-segura"
+      ],
+      "environment": "Três arquivos CSV simulados. Faça a primeira conferência no celular ou em papel. Para repetir em planilha, importe com delimitador ; e tipifique a coluna pedido como texto.",
+      "files": [
+        {
+          "path": "projects/c01/lote_a.csv",
+          "label": "Baixar lote A"
+        },
+        {
+          "path": "projects/c01/lote_b.csv",
+          "label": "Baixar lote B"
+        },
+        {
+          "path": "projects/c01/lote_b_conflito.csv",
+          "label": "Baixar lote B com conflito"
+        }
+      ],
+      "steps": [
+        "Registre o contexto fictício comum aos lotes. Relatório de pedidos, centro N01, status ABERTO, emissão em setembro de 2026, unidade de análise um pedido.",
+        "Concilie A+B. Anote linhas brutas e subtotal bruto. Compare pedido, data, centro, status e valor. Se todos os campos da mesma chave coincidirem, conte uma única vez.",
+        "Repita com A+B com conflito no lugar de B. Separe o pedido 000124, guarde as duas versões e calcule o subtotal dos pedidos sem conflito.",
+        "Prepare uma nota de validação com recorte, contagem, subtotais e ressalvas. Explique a diferença entre o subtotal sem conflitos e o consolidado definitivo."
+      ],
+      "reference": {
+        "language": "Relatório de conferência",
+        "code": "Escopo: setembro de 2026 | centro N01 | ABERTO\nChave: pedido (texto)\nConsolidação: colapsar repetições idênticas\nConflitos: manter as duas versões e marcar como pendente",
+        "output": "Relatório reconciliado com rastreabilidade para o lote de origem."
+      },
+      "cases": [
+        {
+          "label": "A + B · repetição idêntica",
+          "output": "Bruto: 4 linhas, 43000 centavos\nConsolidado: 3 pedidos, 34500 centavos\nConflitos: nenhum"
+        },
+        {
+          "label": "A + B com conflito · divergência de valor",
+          "output": "Bruto: 4 linhas, 44000 centavos\nSem conflito: 2 pedidos, 26000 centavos\nPendente: 000124 (8500 no A, 9500 no B)"
+        }
+      ],
+      "checklist": [
+        "A ficha registra período, tipo de data, centro, status e granularidade.",
+        "A repetição idêntica de 000124 conta apenas uma vez.",
+        "Os dois valores conflitantes foram preservados e o subtotal sem conflito foi identificado como parcial."
+      ]
+    }
+  ]
+}

@@ -226,3 +226,4 @@ details summary { min-height: 44px; padding: .5rem 0; cursor: pointer; font-weig
 .trace th, .trace td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
 .trace thead th { background: var(--soft); }
 .trace tbody th { font-weight: 550; }
+.practice-filters { margin-block: 0 .65rem; }

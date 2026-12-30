@@ -74,6 +74,9 @@ export function grade(exercise, response) {
       return Array.isArray(response) && response.length === exercise.answer.length &&
         response.every((step, index) => step === exercise.answer[index]);
     case "fill":
+      if (typeof response !== "string") return false;
+      return exercise.language === "VBA" ? response.trim().toLowerCase() === exercise.answer.toLowerCase()
+        : response.trim() === exercise.answer;
     case "output":
       return typeof response === "string" && response.trim() === exercise.answer;
     default:
