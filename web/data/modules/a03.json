@@ -542,5 +542,37 @@
         "A linha com dois campos foi identificada como fora do contrato."
       ]
     }
+  ],
+  "pythonChallenges": [
+    {
+      "id": "limpar-codigo",
+      "title": "Limpe um código de pedido",
+      "prompt": "A variável pedido_bruto contém o código lido como texto. Remova só os espaços das bordas e mostre o código com print(). Os zeros fazem parte do identificador.",
+      "starter": "# pedido_bruto já vem do caso de teste.\n# Preserve os zeros e tire os espaços de borda.\nprint(pedido_bruto)\n",
+      "solution": "print(pedido_bruto.strip())\n",
+      "cases": [
+        {
+          "label": "Espaços de borda",
+          "inputs": {
+            "pedido_bruto": " 000042 "
+          },
+          "expected": "000042"
+        },
+        {
+          "label": "Código já limpo",
+          "inputs": {
+            "pedido_bruto": "000087"
+          },
+          "expected": "000087"
+        },
+        {
+          "label": "Código alfanumérico",
+          "inputs": {
+            "pedido_bruto": " AB-000410 "
+          },
+          "expected": "AB-000410"
+        }
+      ]
+    }
   ]
 }

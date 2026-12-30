@@ -416,5 +416,40 @@
         "A entrada inválida foi identificada na conversão sem ser confundida com quantidade zero."
       ]
     }
+  ],
+  "pythonChallenges": [
+    {
+      "id": "total-em-centavos",
+      "title": "Calcule o total em centavos",
+      "prompt": "Use os valores já disponíveis em quantidade e preco_centavos. Mostre apenas o total com print(). O mesmo código deve funcionar para cada pedido.",
+      "starter": "# quantidade e preco_centavos já vêm do caso de teste.\n# Calcule o total sem alterar esses valores.\ntotal = 0\nprint(total)\n",
+      "solution": "total = quantidade * preco_centavos\nprint(total)\n",
+      "cases": [
+        {
+          "label": "Pedido padrão",
+          "inputs": {
+            "quantidade": 3,
+            "preco_centavos": 1290
+          },
+          "expected": "3870"
+        },
+        {
+          "label": "Quantidade zero",
+          "inputs": {
+            "quantidade": 0,
+            "preco_centavos": 890
+          },
+          "expected": "0"
+        },
+        {
+          "label": "Outro preço e quantidade",
+          "inputs": {
+            "quantidade": 7,
+            "preco_centavos": 525
+          },
+          "expected": "3675"
+        }
+      ]
+    }
   ]
 }

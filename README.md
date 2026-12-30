@@ -8,9 +8,11 @@ A plataforma web segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d
 - **VBA B01 e B02.** Ambiente de macros, declarações, referências explícitas, datas, moeda e validação de entradas. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
 - **SAP C01 e C02.** ERP, sessão, filtros, conciliação, layouts de exportação e triagem fiscal com arquivos CSV fictícios. A prática não abre conexão com SAP.
 
-As questões usam avaliação estática no navegador. As análises guiadas apresentam dados tabulares, feedback por campo e uma resolução comentada. As aulas guiadas alternam conceitos, exemplos e um desafio por etapa. O aluno pode voltar, guardar um desafio respondido para revisão e retomar da etapa salva. A seção Material completo mantém o conteúdo e as referências disponíveis para consulta. A montagem de código por toque e as simulações linha a linha trabalham exemplos do curso. O navegador não executa código digitado pelo aluno.
+As questões usam avaliação estática no navegador. As análises guiadas apresentam dados tabulares, feedback por campo e uma resolução comentada. As aulas guiadas alternam conceitos, exemplos e um desafio por etapa. O aluno pode voltar, guardar um desafio respondido para revisão e retomar da etapa salva. A seção Material completo mantém o conteúdo e as referências disponíveis para consulta. A montagem de código por toque e as simulações linha a linha trabalham exemplos do curso. Nos exemplos de Python, **Experimentar no editor** abre o código da aula e permite voltar à mesma etapa.
 
-Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
+O editor **Python no navegador** usa [Pyodide](https://github.com/pyodide/pyodide) em um Worker, separado da página, com carregamento sob demanda e saída limitada. O código roda no dispositivo. A primeira execução carrega uma versão fixada do interpretador pela CDN. Há execução livre, interrupção, limite de 8 segundos após iniciar o código e dois desafios avaliados com três casos cada. O arquivo .py baixado pelo editor pode ser executado com Python instalado no PC. Em um desafio, o arquivo inclui as entradas do primeiro caso.
+
+O validador executa com Python local a solução de cada desafio e confere as saídas esperadas. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
 
 Execute na raiz do repositório:
 
@@ -29,7 +31,7 @@ O workflow [Publicar LearnUP no GitHub Pages](.github/workflows/pages.yml) valid
 - [freeCodeCamp · currículo](https://github.com/freeCodeCamp/freeCodeCamp/tree/main/curriculum). Aquecimento, aula, prática e revisão são partes editáveis do currículo. No LearnUP, o acesso às próximas atividades sai da tela Hoje e usa o mesmo índice de lições.
 - [Exercism · trilha Python](https://github.com/exercism/python). Exercícios de conceito e prática têm finalidades distintas. Um [exercício com arquivo de teste](https://github.com/exercism/python/tree/main/exercises/practice/hello-world) exemplifica o contrato para futuros desafios de código livre.
 - [Hedy · níveis e conteúdo](https://github.com/hedyorg/hedy/tree/main/content). O projeto separa os materiais por nível. A referência para o LearnUP é dosar a quantidade de conceitos por atividade e manter o conteúdo fora da interface.
-- [Pyodide · Python no navegador](https://github.com/pyodide/pyodide). Candidato para executar Python no site estático sob demanda. O LearnUP pode combinar essa execução com casos próprios inspirados no formato de testes do Exercism.
+- [Pyodide · Python no navegador](https://github.com/pyodide/pyodide). O LearnUP usa o interpretador no site estático sob demanda e combina a execução local com casos de teste próprios.
 - [ts-fsrs · agendamento](https://github.com/open-spaced-repetition/ts-fsrs). Referência para avaliar quando houver histórico suficiente para revisão espaçada. A prática rápida atual usa a fila de erros e completa a sessão com questões da trilha escolhida.
 
 O conteúdo, a apresentação e os exercícios do LearnUP são próprios. A tela Hoje oferece um atalho para a aula em foco e para uma sessão de até três questões. Se a sessão for interrompida, ela continua na mesma aba; as tentativas já verificadas ficam no progresso do navegador.

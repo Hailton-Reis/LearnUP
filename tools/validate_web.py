@@ -2,6 +2,7 @@
 
 import csv
 import json
+import keyword
 import re
 import subprocess
 import sys
@@ -212,10 +213,21 @@ def validate_exercise(exercise):
         raise AssertionError(f"Unsupported exercise type: {kind}")
 
 
+def validate_python_challenge(challenge):
+    assert challenge["prompt"] and len(challenge["cases"]) == 3
+    compile(challenge["starter"], "<editor>", "exec")
+    for case in challenge["cases"]:
+        assert case["label"] and isinstance(case["expected"], str)
+        assert all(name.isidentifier() and not keyword.iskeyword(name) for name in case["inputs"])
+        assert all(value is None or type(value) in (str, int, float, bool) for value in case["inputs"].values())
+        inputs = "\n".join(f"{name} = {value!r}" for name, value in case["inputs"].items())
+        check_python(inputs + "\n" + challenge["solution"], case["expected"])
+
+
 def validate():
     tracks = indexed(read_json(DATA / "curriculum.json")["tracks"])
     modules = indexed([module for track in tracks.values() for module in track["modules"]])
-    all_lessons, all_projects = [], []
+    all_lessons, all_projects, python_challenges = [], [], []
     seen = set()
     for track in tracks.values():
         assert track["status"] in {"publicado", "planejado"}
@@ -253,12 +265,18 @@ def validate():
         validate_project(project)
         all_lessons.extend(content["lessons"])
         all_projects.append(project)
+        python_challenges.extend(content.get("pythonChallenges", []))
 
     indexed(all_lessons)
     indexed(all_projects)
     exercises = indexed([exercise for lesson in all_lessons for exercise in lesson["exercises"]])
     for exercise in exercises.values():
         validate_exercise(exercise)
+    challenge_ids = indexed(python_challenges)
+    assert not (challenge_ids.keys() & indexed(all_lessons).keys())
+    for challenge in python_challenges:
+        validate_python_challenge(challenge)
+    print(f"{len(python_challenges)} desafios executáveis de Python conferidos.")
     print(f"{len(modules)} módulos, {len(all_lessons)} aulas, {len(exercises)} exercícios e {len(all_projects)} laboratórios verificados.")
 
 

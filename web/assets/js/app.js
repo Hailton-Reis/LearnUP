@@ -1,4 +1,5 @@
 import { addAttempt, emptyState, grade, gradeFields, latestAttempts, lessonAttempts, lessonSteps, mergeStates, quickPracticeQueue, rememberLessonStep, resumeLessonStep, storageKey, studyPlan, validatePracticeRun, validateState } from "./study.js";
+import { mountPythonEditor, pythonEditorPage, pythonWorkspace } from "./python-editor.js";
 
 const main = document.querySelector("#main");
 const nav = document.querySelector("#navigation");
@@ -34,6 +35,7 @@ const exerciseLabels = {
 let catalog;
 let state = emptyState();
 let localReadFailed = false;
+let unmountPython;
 let practiceRun = null;
 const practiceSessionKey = "learnup:quick-practice:v1";
 const esc = value => String(value).replace(/[&<>"']/g, symbol =>
@@ -170,6 +172,8 @@ function home(trackId) {
         <a class="button button--subtle" href="${routeTo("cursos", track.id)}">Ver trilha ${icon("arrow")}</a>
       </header>
       ${pathLessonList(lessons, lesson?.id)}
+      ${track.id === "python" ? `<a class="module-lab-link" href="${routeTo("python")}">${icon("code")}
+        <span>Experimentar código no navegador</span>${icon("arrow")}</a>` : ""}
       ${module.project ? `<a class="module-lab-link" href="${routeTo("laboratorio", module.project)}">${icon("code")}
         <span>${esc(catalog.projects.find(item => item.id === module.project).title)}</span>${icon("arrow")}</a>` : ""}
     </section>
@@ -426,7 +430,8 @@ function guidePage(lesson) {
         ${codeBlock(lesson.example.code, lesson.example.language)}
         ${tracePlayer(lesson)}
         <details class="guide-reveal"><summary>Revelar saída esperada</summary>
-          ${codeBlock(lesson.example.output, "Saída esperada")}${traceTable(lesson.trace, lesson.traceLabel)}</details></section>`;
+          ${codeBlock(lesson.example.output, "Saída esperada")}${traceTable(lesson.trace, lesson.traceLabel)}</details>
+        ${lesson.example.language === "Python" ? `<div>${button(routeTo("python", lesson.id), "Experimentar no editor", "button--plain", true)}</div>` : ""}</section>`;
       action = advance(after, "Ir para a prática");
       break;
     case "challenge":
@@ -487,6 +492,7 @@ function lessonPage(lesson) {
         ${codeBlock(lesson.example.code, lesson.example.language)}
         ${codeBlock(lesson.example.output, "Saída esperada")}
         ${traceTable(lesson.trace, lesson.traceLabel)}
+        ${lesson.example.language === "Python" ? `<div>${button(routeTo("python", lesson.id), "Experimentar no editor", "button--plain", true)}</div>` : ""}
         <h2>Inglês técnico</h2>
         <dl class="term-list">${Object.entries(lesson.terms).map(([term, meaning]) =>
           `<dt lang="en">${esc(term)}</dt><dd>${esc(meaning)}</dd>`).join("")}</dl>
@@ -620,7 +626,10 @@ function projectCards(projects = catalog.projects) {
 
 function lab(id) {
   const project = catalog.projects.find(item => item.id === id);
-  if (!project) return heading("Laboratório", "Aplique o que estudou em uma rotina de trabalho fictícia.") + projectCards();
+  if (!project) return heading("Laboratório", "Aplique o que estudou em uma rotina de trabalho fictícia.") +
+    `<div class="practice-landing"><div><h2>Python no navegador</h2><p>Edite um programa, veja a saída e confira seus resultados com testes.</p></div>
+      ${button(routeTo("python"), "Abrir editor", "", true)}</div>` +
+    section("Projetos", projectCards());
   const done = state.projects.includes(id);
   const queued = state.pending.includes(id);
   const previous = project.prerequisites.map(lessonId => catalog.lessons.find(lesson => lesson.id === lessonId));
@@ -695,6 +704,8 @@ function progressPage() {
 }
 
 function render({ focus = false } = {}) {
+  unmountPython?.();
+  unmountPython = undefined;
   const parts = location.hash.slice(2).split("/");
   let [page = "", id = ""] = parts;
   try {
@@ -705,8 +716,9 @@ function render({ focus = false } = {}) {
   }
   const lesson = catalog.lessons.find(item => item.id === id);
   const guided = page === "aula" && !!lesson;
-  document.body.classList.toggle("is-guide", guided || page === "sessao");
-  const navPage = ["aula", "material"].includes(page) ? "cursos" : page === "hoje" ? "" : page === "sessao" ? "praticar" : page;
+  document.body.classList.toggle("is-guide", guided || page === "sessao" || page === "python");
+  const navPage = ["aula", "material"].includes(page) ? "cursos" : page === "hoje" ? "" :
+    page === "sessao" ? "praticar" : page === "python" ? "laboratorio" : page;
   const active = navigation.find(([key]) => key === navPage);
   nav.innerHTML = `<ul class="nav-list">${navigation.map(([key, label, symbol]) =>
     `<li class="${key === "laboratorio" ? "desktop-nav-item" : ""}"><a class="nav-link" href="${routeTo(key)}"${key === navPage ? ' aria-current="page"' : ""}>
@@ -720,6 +732,10 @@ function render({ focus = false } = {}) {
   } else if (page === "material" && lesson) {
     if (state.lastLesson !== lesson.id) save({ ...state, lastLesson: lesson.id });
     main.innerHTML = lessonPage(lesson);
+  } else if (page === "python") {
+    const workspace = pythonWorkspace(id, catalog);
+    main.innerHTML = pythonEditorPage(workspace);
+    unmountPython = mountPythonEditor(main, workspace);
   } else if (Object.hasOwn(pages, page)) {
     main.innerHTML = pages[page](id);
   } else {
@@ -1066,7 +1082,8 @@ async function start() {
     catalog = {
       ...index,
       lessons: modules.flatMap(module => module.lessons),
-      projects: modules.flatMap(module => module.projects)
+      projects: modules.flatMap(module => module.projects),
+      pythonChallenges: modules.flatMap(module => module.pythonChallenges ?? [])
     };
   } catch {
     main.innerHTML = heading("As trilhas não carregaram", "Confira a conexão e tente novamente.") +
