@@ -71,8 +71,9 @@ export function grade(exercise, response) {
     case "choice":
       return response === exercise.answer;
     case "order":
-      return Array.isArray(response) && response.length === exercise.answer.length &&
-        response.every((step, index) => step === exercise.answer[index]);
+      return Array.isArray(response) && [exercise.answer, ...(exercise.alternatives ?? [])].some(
+        solution => response.length === solution.length && response.every((step, index) => step === solution[index])
+      );
     case "fill":
       if (typeof response !== "string") return false;
       return exercise.language === "VBA" ? response.trim().toLowerCase() === exercise.answer.toLowerCase()
@@ -82,6 +83,15 @@ export function grade(exercise, response) {
     default:
       return false;
   }
+}
+
+export function gradeFields(exercise, formData) {
+  return exercise.fields.map(field => {
+    const text = formData.get("field-" + field.id);
+    const normalize = value => field.ignoreCase ? value.trim().toLocaleLowerCase("pt-BR") : value.trim();
+    const correct = typeof text === "string" && field.answers.some(answer => normalize(answer) === normalize(text));
+    return { id: field.id, correct, message: correct ? field.feedback : field.retry };
+  });
 }
 
 export function addAttempt(state, lesson, exercise, correct) {

@@ -1,4 +1,4 @@
-import { addAttempt, emptyState, grade, latestAttempts, mergeStates, storageKey, validateState } from "./study.js";
+import { addAttempt, emptyState, grade, gradeFields, latestAttempts, mergeStates, storageKey, validateState } from "./study.js";
 
 const main = document.querySelector("#main");
 const nav = document.querySelector("#navigation");
@@ -28,7 +28,7 @@ const deviceLabels = {
   external_environment_required: "Ambiente externo"
 };
 const exerciseLabels = {
-  choice: "Escolha uma resposta", fill: "Complete o código", output: "Preveja a saída", order: "Ordene as linhas"
+  choice: "Escolha uma resposta", fill: "Complete o código", output: "Preveja a saída", order: "Ordene as linhas", fields: "Análise guiada"
 };
 
 let catalog;
@@ -168,6 +168,32 @@ function codeBlock(code, label = "Python") {
   </div>`;
 }
 
+function exhibitTable(exhibit) {
+  if (!exhibit) return "";
+  return `<div class="table-scroll exercise-exhibit" tabindex="0" role="region" aria-label="${esc(exhibit.caption)}">
+    <table class="trace">
+      <caption>${esc(exhibit.caption)}</caption>
+      <thead><tr>${exhibit.columns.map(label => `<th scope="col">${esc(label)}</th>`).join("")}</tr></thead>
+      <tbody>${exhibit.rows.map(([label, ...cells]) =>
+        `<tr><th scope="row">${esc(label)}</th>${cells.map(value => `<td>${esc(value)}</td>`).join("")}</tr>`
+      ).join("")}</tbody>
+    </table>
+  </div>`;
+}
+
+function fieldControls(exercise) {
+  return `<div class="guided-fields">${exercise.fields.map(field => {
+    const id = `field-${exercise.id}-${field.id}`;
+    return `<div class="guided-field">
+      <label for="${esc(id)}">${esc(field.label)}</label>
+      <input id="${esc(id)}" type="text" name="field-${esc(field.id)}"
+        inputmode="${field.numeric ? "numeric" : "text"}" maxlength="180" required autocomplete="off"
+        autocapitalize="off" spellcheck="false" aria-describedby="${esc(id)}-result">
+      <p id="${esc(id)}-result" class="feedback" data-field-result="${esc(field.id)}" hidden></p>
+    </div>`;
+  }).join("")}</div>`;
+}
+
 function exerciseForm(exercise, index) {
   let control;
   if (exercise.type === "choice") {
@@ -181,6 +207,8 @@ function exerciseForm(exercise, index) {
           <button type="button" data-move="-1" aria-label="${esc("Subir: " + item.text)}">↑</button>
           <button type="button" data-move="1" aria-label="${esc("Descer: " + item.text)}">↓</button>
         </div></div></li>`).join("")}</ol><p class="sr-only" role="status" data-order-status></p>`;
+  } else if (exercise.type === "fields") {
+    control = fieldControls(exercise);
   } else {
     control = `<label class="code-input">Sua resposta
       <input type="text" name="answer" maxlength="180" required autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -190,6 +218,7 @@ function exerciseForm(exercise, index) {
     <p class="meta">${index + 1} · ${exerciseLabels[exercise.type]} · ${esc(exercise.skill)}</p>
     <fieldset>
       <legend>${esc(exercise.prompt)}</legend>
+      ${exhibitTable(exercise.exhibit)}
       ${exercise.code ? codeBlock(exercise.code, exercise.language ?? "Python") : ""}
       ${control}
     </fieldset>
@@ -198,6 +227,10 @@ function exerciseForm(exercise, index) {
       <button type="button" class="button button--plain" data-hint>Ver pista</button>
     </div>
     <p class="feedback" data-feedback role="status" hidden></p>
+    ${exercise.type === "fields" ? `<details data-worked-answer hidden>
+      <summary>Ver resolução comentada</summary>
+      <p>${esc(exercise.explanation)}</p>
+    </details>` : ""}
   </form>`;
 }
 
@@ -427,6 +460,24 @@ main.addEventListener("submit", event => {
   if (form.matches("[data-exercise]")) {
     event.preventDefault();
     const { lesson, exercise } = formContext(form);
+    if (exercise.type === "fields") {
+      const checks = gradeFields(exercise, new FormData(form));
+      const matches = checks.filter(check => check.correct).length;
+      const correct = matches === checks.length;
+      for (const [index, check] of checks.entries()) {
+        const box = form.querySelectorAll("[data-field-result]")[index];
+        const input = form.elements.namedItem("field-" + check.id);
+        input.setAttribute("aria-invalid", String(!check.correct));
+        box.textContent = (check.correct ? "Correto. " : "Confira. ") + check.message;
+        box.dataset.result = check.correct ? "correct" : "wrong";
+        box.hidden = false;
+      }
+      form.querySelector("[data-worked-answer]").hidden = false;
+      save(addAttempt(state, lesson, exercise, correct));
+      feedback(form, correct ? "Todas as etapas corretas." :
+        `Etapas corretas: ${matches} de ${checks.length}. Revise os campos destacados e tente de novo.`, correct ? "correct" : "wrong");
+      return;
+    }
     const response = exercise.type === "order" ? [...form.querySelectorAll("[data-step]")].map(item => item.dataset.step)
       : new FormData(form).get("answer");
     if (typeof response === "string" && !response.trim()) {

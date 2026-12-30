@@ -1,0 +1,553 @@
+{
+  "lessons": [
+    {
+      "id": "vba-tipos-celula",
+      "version": 1,
+      "title": "Leia o que a célula realmente guarda",
+      "minutes": 20,
+      "device": "universal",
+      "prerequisites": [
+        "vba-referencias-explicitas"
+      ],
+      "objective": "Distinguir célula vazia, texto, número e erro antes de converter um valor vindo do Excel.",
+      "recall": "No relatório, as células vazia, zero e \"0\" têm o mesmo significado para a conferência?",
+      "sections": [
+        {
+          "heading": "Receba o dado bruto sem forçar o tipo",
+          "body": "Value2 devolve um Variant para o valor de uma célula. Variant pode carregar tipos distintos, incluindo Empty, String, Double e Error. Guarde a leitura primeiro em uma variável bruto As Variant. Assim você consegue investigar o tipo antes de converter. A aparência da formatação na grade não é prova do tipo subjacente."
+        },
+        {
+          "heading": "Empty é diferente de texto vazio",
+          "body": "Uma célula efetivamente vazia pode chegar como Empty. Uma fórmula que devolve \"\" produz texto de comprimento zero. Uma célula com 0 numérico contém um valor válido. Ao tratar importações, defina o comportamento para cada caso. isEmpty verifica Empty; VarType mostra qual tipo o Variant contém."
+        },
+        {
+          "heading": "Inspecione erros antes de trabalhar com valores",
+          "body": "Uma fórmula pode produzir um erro como #DIV/0!. Em VBA, IsError indica que o Variant guarda um erro. Faça a checagem antes de converter ou comparar com um número. Se um campo exige número, confira o contrato da origem antes de aceitar texto numérico."
+        },
+        {
+          "heading": "Dê nome aos parâmetros estáveis",
+          "body": "Dim declara uma variável que pode receber novos valores. Const dá nome a um valor fixo, como um limite de unidades num exemplo. Evite reaproveitar um valor fixo para outra unidade sem ajustar o nome e a regra. Uma constante da planilha não substitui o controle de mudanças da política da empresa."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub InspecionarCelula()\n    Dim bruto As Variant\n    Const LIMITE_UNIDADES As Long = 100\n\n    bruto = ThisWorkbook.Worksheets(\"Triagem\").Range(\"B2\").Value2\n    MsgBox \"Vazio: \" & CStr(IsEmpty(bruto)) & \" | Limite: \" & CStr(LIMITE_UNIDADES)\nEnd Sub",
+        "output": "Em B2 vazia, IsEmpty(bruto) devolve True. Em B2 com zero numérico, devolve False. O limite permanece 100.",
+        "environment": "Excel desktop autorizado. Saída esperada obtida pela leitura do código. A execução em Excel ainda precisa ser conferida."
+      },
+      "terms": {
+        "raw value": "valor bruto",
+        "empty": "vazio",
+        "constant": "constante"
+      },
+      "review": "Explique por que validar o Variant antes de chamar CCur melhora o diagnóstico de campo vazio.",
+      "references": [
+        {
+          "label": "Microsoft Learn · Range.Value2",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2"
+        },
+        {
+          "label": "Microsoft Learn · IsEmpty",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/isempty-function"
+        },
+        {
+          "label": "Microsoft Learn · VarType",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/vartype-function"
+        },
+        {
+          "label": "Microsoft Learn · Const",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/const-statement"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b02-bruto-variant",
+          "skill": "Receber valores de tipos diferentes",
+          "type": "fill",
+          "prompt": "Qual tipo de variável preserva o valor bruto lido de uma célula?",
+          "hint": "A variável vai representar texto, número, vazio ou erro antes da validação.",
+          "explanation": "Variant deixa o código inspecionar o tipo do dado em vez de forçar a conversão na leitura.",
+          "code": "Dim bruto As ___\nbruto = ThisWorkbook.Worksheets(\"Triagem\").Range(\"B2\").Value2",
+          "answer": "Variant",
+          "language": "VBA"
+        },
+        {
+          "id": "b02-formula-vazia",
+          "skill": "Diferenciar vazio de texto de tamanho zero",
+          "type": "choice",
+          "prompt": "Uma célula contém uma fórmula que devolve \"\". O que a macro deve considerar?",
+          "hint": "Considere o resultado da fórmula como um valor com tipo.",
+          "explanation": "Examine o resultado como texto vazio. A regra precisa decidir como classificá-lo separadamente de Empty.",
+          "answer": "1",
+          "options": [
+            {
+              "id": "1",
+              "text": "Um valor textual de tamanho zero.",
+              "feedback": "A fórmula produz uma string mesmo quando nada aparece na grade."
+            },
+            {
+              "id": "2",
+              "text": "Um zero numérico válido.",
+              "feedback": "Uma string vazia não é uma medida numérica."
+            },
+            {
+              "id": "3",
+              "text": "Uma célula certamente sem conteúdo.",
+              "feedback": "A célula contém uma fórmula, ainda que seu resultado pareça vazio."
+            }
+          ]
+        },
+        {
+          "id": "b02-ler-tres-celulas",
+          "skill": "Classificar valores diferentes antes de converter",
+          "type": "fields",
+          "prompt": "Preencha a classificação de cada célula usando as palavras informadas: VAZIA, NUMERO ou ERRO.",
+          "hint": "IsEmpty e IsError são verificações diferentes. O zero é um número.",
+          "explanation": "B2 sem conteúdo é VAZIA. B3 contém o valor numérico zero e é NUMERO. B4 contém um erro de fórmula e é ERRO.",
+          "exhibit": {
+            "caption": "Amostra da aba de triagem",
+            "columns": [
+              "Célula",
+              "Conteúdo informado"
+            ],
+            "rows": [
+              [
+                "B2",
+                "Sem conteúdo"
+              ],
+              [
+                "B3",
+                "0 numérico"
+              ],
+              [
+                "B4",
+                "#DIV/0!"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "b2",
+              "label": "Classificação de B2",
+              "answers": [
+                "VAZIA"
+              ],
+              "feedback": "Empty representa ausência de valor.",
+              "retry": "Não classifique ausência como zero.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "b3",
+              "label": "Classificação de B3",
+              "answers": [
+                "NUMERO",
+                "NÚMERO"
+              ],
+              "feedback": "Zero é um valor numérico válido.",
+              "retry": "A célula tem valor zero, o que é diferente de Empty.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "b4",
+              "label": "Classificação de B4",
+              "answers": [
+                "ERRO"
+              ],
+              "feedback": "O erro precisa ser identificado antes de qualquer conversão.",
+              "retry": "O resultado de divisão por zero tem tipo de erro.",
+              "numeric": false,
+              "ignoreCase": true
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "vba-datas-e-moeda",
+      "version": 1,
+      "title": "Datas e moeda sem depender da aparência",
+      "minutes": 22,
+      "device": "universal",
+      "prerequisites": [
+        "vba-tipos-celula"
+      ],
+      "objective": "Escolher uma representação para valores monetários e construir datas a partir de componentes inequívocos.",
+      "recall": "Um valor aparece como \"R$ 12,50\" em uma planilha. O que você precisa verificar antes de somá-lo?",
+      "sections": [
+        {
+          "heading": "Formatação e tipo são decisões distintas",
+          "body": "Uma célula numérica pode mostrar R$ por causa do formato, mas Value2 devolve o valor subjacente sem o símbolo. Uma string como \"R$ 12,50\" é outra situação e pode depender da localidade. Não remova caracteres às cegas. Confirme se o campo da origem já é numérico ou se há um contrato textual que precisa ser validado."
+        },
+        {
+          "heading": "Currency é apropriado para cálculos monetários dentro da escala",
+          "body": "Currency é um tipo de ponto fixo com quatro casas decimais. Pode ser útil para valores em reais dentro da faixa do tipo. Defina a regra de arredondamento de negócio se a saída exigir duas casas. CCur converte valores dentro da faixa do tipo, mas a interpretação de strings pode depender da configuração regional. No exemplo, a conversão recebe somente números."
+        },
+        {
+          "heading": "Construa a data com ano, mês e dia separados",
+          "body": "DateSerial(2026, 9, 5) representa 5 de setembro de 2026 no calendário gregoriano do laboratório. Usar componentes separados evita a ambiguidade de \"05/09/2026\" entre locais. DateSerial aceita valores fora da faixa normal e pode ajustar mês ou dia. Se os componentes vierem do usuário, confira se a data construída ainda tem os componentes informados."
+        },
+        {
+          "heading": "Use data e valor com objetivos diferentes",
+          "body": "Uma data pode ser mostrada em yyyy-mm-dd sem virar a fonte principal de ordem, porque o formato é apresentação. Um relatório monetário mostra duas casas porque a regra pede isso, enquanto a rotina pode manter quatro durante o cálculo. Defina tipos e precisão antes de discutir como a célula será exibida."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub MostrarReferencia()\n    Dim dataEmissao As Date\n    Dim valor As Currency\n\n    dataEmissao = DateSerial(2026, 9, 5)\n    valor = CCur(12.5) + CCur(2.25)\n    MsgBox Format$(dataEmissao, \"yyyy-mm-dd\") & \" | \" & CStr(valor)\nEnd Sub",
+        "output": "Data exibida: 2026-09-05. Valor numérico: 14,75 reais. O separador da mensagem depende da configuração regional.",
+        "environment": "Excel desktop autorizado. Saída esperada obtida pela leitura do código. A execução em Excel ainda precisa ser conferida."
+      },
+      "terms": {
+        "fixed-point": "ponto fixo",
+        "locale": "configuração regional",
+        "date serial": "número serial de data"
+      },
+      "review": "Diga qual problema pode surgir ao aplicar DateSerial(2026, 2, 31) sem conferir a data resultante.",
+      "references": [
+        {
+          "label": "Microsoft Learn · tipo Currency",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/currency-data-type"
+        },
+        {
+          "label": "Microsoft Learn · DateSerial",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dateserial-function"
+        },
+        {
+          "label": "Microsoft Learn · funções de conversão",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/type-conversion-functions"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b02-dateserial",
+          "skill": "Construir uma data sem ambiguidade",
+          "type": "fill",
+          "prompt": "Complete com a função que recebe ano, mês e dia.",
+          "hint": "As três partes da data aparecem em separado.",
+          "explanation": "DateSerial monta a data pela ordem ano, mês, dia.",
+          "code": "emissao = ___(2026, 9, 5)",
+          "answer": "DateSerial",
+          "language": "VBA"
+        },
+        {
+          "id": "b02-dia-invalido",
+          "skill": "Validar uma data de entrada",
+          "type": "choice",
+          "prompt": "Qual verificação revela que a data ajustada não corresponde aos componentes fornecidos?",
+          "hint": "Você precisa detectar quando o resultado pula de mês ou muda o dia.",
+          "explanation": "Compare Year, Month e Day com os valores de origem para detectar normalizações.",
+          "answer": "1",
+          "options": [
+            {
+              "id": "1",
+              "text": "Comparar se ano, mês e dia do resultado são iguais aos componentes recebidos.",
+              "feedback": "Isso detecta o ajuste automático de um dia excedente."
+            },
+            {
+              "id": "2",
+              "text": "Conferir apenas se a função retornou algum valor.",
+              "feedback": "Um valor pode representar uma data diferente da entrada."
+            },
+            {
+              "id": "3",
+              "text": "Exibir a data em negrito.",
+              "feedback": "Formatação visual não valida os componentes."
+            }
+          ]
+        },
+        {
+          "id": "b02-dados-regionais",
+          "skill": "Interpretar data e moeda por seus componentes",
+          "type": "fields",
+          "prompt": "Registre a data em AAAA-MM-DD e o total em centavos inteiros.",
+          "hint": "A sequência dos componentes é ano, mês e dia. Some 12,50 e 2,25 antes de converter a unidade.",
+          "explanation": "DateSerial(2026, 9, 5) indica 2026-09-05 no calendário gregoriano. A soma monetária é R$ 14,75, ou 1475 centavos.",
+          "exhibit": {
+            "caption": "Informações já tipificadas",
+            "columns": [
+              "Campo",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Ano, mês, dia",
+                "2026, 9, 5"
+              ],
+              [
+                "Valor 1",
+                "R$ 12,50"
+              ],
+              [
+                "Valor 2",
+                "R$ 2,25"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "emissao",
+              "label": "Data de emissão",
+              "answers": [
+                "2026-09-05"
+              ],
+              "feedback": "A ordem não depende do padrão local de barras.",
+              "retry": "Use quatro dígitos do ano e dois para mês e dia.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "centavos",
+              "label": "Total em centavos",
+              "answers": [
+                "1475"
+              ],
+              "feedback": "R$ 14,75 equivale a 1475 centavos.",
+              "retry": "Some em reais e converta o total para centavos inteiros.",
+              "numeric": true,
+              "ignoreCase": false
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "vba-entrada-e-cancelamento",
+      "version": 1,
+      "title": "Entrada, cancelamento e diagnóstico",
+      "minutes": 23,
+      "device": "universal",
+      "prerequisites": [
+        "vba-datas-e-moeda"
+      ],
+      "objective": "Separar cancelamento de uma entrada zero e montar uma triagem que não reaproveita resultados antigos.",
+      "recall": "Quem cancela uma caixa de entrada deve gerar o mesmo registro de quem digitou a quantidade zero?",
+      "sections": [
+        {
+          "heading": "Conheça o contrato do diálogo que você usou",
+          "body": "Application.InputBox do Excel pode pedir um número com Type:=1 e devolve False booleano ao cancelar. A função InputBox do VBA sem o prefixo Application trabalha com texto e tem outro contrato. Para o primeiro caso, guarde a resposta como Variant e separe o tipo booleano do número."
+        },
+        {
+          "heading": "Cheque o tipo antes de comparar",
+          "body": "Comparar só resposta = False pode confundir o número zero com o booleano False na coerção do VBA. Depois de Type:=1, VarType(resposta) = vbBoolean é a maneira de reconhecer o cancelamento documentado. Um zero digitado é um número e deve seguir pela validação prevista para quantidades."
+        },
+        {
+          "heading": "Aponte o estado da prática antes de converter",
+          "body": "O laboratório lê uma célula em vez de abrir uma caixa. A lógica é semelhante: verifique erro, ausência e tipo antes de gerar uma saída numérica. Se uma execução válida foi seguida de um campo vazio, o valor calculado de antes não deve permanecer na aba de triagem. Limpe só a célula de saída prevista e grave o diagnóstico de cada caso."
+        },
+        {
+          "heading": "Teste transições, não apenas arquivos prontos",
+          "body": "O teste mais útil começa com 12,50, confirma a saída, troca B2 por vazio e roda de novo. Confira que D2 foi limpa e C2 indica SEM VALOR. Depois escreva zero numérico e confirme que D2 volta a ter 0 com status OK. Isso testa a consistência em reprocessamento."
+        }
+      ],
+      "example": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub PedirQuantidade()\n    Dim resposta As Variant\n\n    resposta = Application.InputBox(\"Quantidade\", Type:=1)\n    If VarType(resposta) = vbBoolean Then\n        MsgBox \"Operação cancelada.\"\n        Exit Sub\n    End If\n    MsgBox \"Quantidade recebida: \" & CStr(resposta)\nEnd Sub",
+        "output": "Cancelar mostra “Operação cancelada.” Digitar 0 mostra “Quantidade recebida: 0”.",
+        "environment": "Excel desktop autorizado. Saída esperada obtida pela leitura do código. A execução em Excel ainda precisa ser conferida."
+      },
+      "terms": {
+        "cancelled": "cancelado",
+        "input validation": "validação da entrada",
+        "stale result": "resultado de uma execução anterior"
+      },
+      "review": "Explique por que uma rotina deve limpar a saída anterior quando a nova entrada fica inválida, sem apagar a coluna de origem.",
+      "references": [
+        {
+          "label": "Microsoft Learn · Application.InputBox",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.inputbox"
+        },
+        {
+          "label": "Microsoft Learn · VarType",
+          "url": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/vartype-function"
+        },
+        {
+          "label": "Microsoft Learn · Range.ClearContents",
+          "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.clearcontents"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "b02-distinguir-cancelar",
+          "skill": "Distinguir cancelamento de zero digitado",
+          "type": "choice",
+          "prompt": "Qual condição distingue o cancelamento com Type:=1 neste exemplo?",
+          "hint": "Procure a verificação do tipo de dado retornado.",
+          "explanation": "Com Type:=1, a entrada válida é numérica e o cancelamento é booleano.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "resposta = 0",
+              "feedback": "Pode ser um zero informado pelo usuário."
+            },
+            {
+              "id": "2",
+              "text": "VarType(resposta) = vbBoolean",
+              "feedback": "O cancelamento documentado retorna False booleano."
+            },
+            {
+              "id": "3",
+              "text": "CStr(resposta) = \"\"",
+              "feedback": "A conversão altera a forma de interpretar o valor e não expressa o tipo retornado."
+            }
+          ]
+        },
+        {
+          "id": "b02-fluxo-triagem",
+          "skill": "Ordenar a triagem de uma célula",
+          "type": "order",
+          "prompt": "Ordene os passos para conferência da aba fictícia Triagem.",
+          "hint": "O fluxo do laboratório guarda a entrada, limpa a saída anterior, valida e publica o novo estado.",
+          "explanation": "O valor bruto é preservado. A saída antiga é limpa mesmo para a entrada inválida, e o diagnóstico é escrito após a validação.",
+          "language": "VBA",
+          "answer": [
+            "ler",
+            "limpar",
+            "validar",
+            "publicar"
+          ],
+          "items": [
+            {
+              "id": "publicar",
+              "text": "Escrever status e, se válido, valor na saída"
+            },
+            {
+              "id": "ler",
+              "text": "Ler B2 como Variant"
+            },
+            {
+              "id": "limpar",
+              "text": "Limpar a saída numérica anterior"
+            },
+            {
+              "id": "validar",
+              "text": "Checar erro, vazio e tipo antes da conversão"
+            }
+          ]
+        },
+        {
+          "id": "b02-reprocessamento",
+          "skill": "Conferir o estado depois do reprocessamento",
+          "type": "fields",
+          "prompt": "Use as classificações OK e SEM VALOR para prever os dois resultados. Use a palavra VAZIA se D2 não tiver valor.",
+          "hint": "A macro começa limpando D2. Ela só grava um número quando B2 é numérica.",
+          "explanation": "B2 vazia deixa C2 como SEM VALOR e D2 limpa. Já o zero numérico recebe OK e vai para D2 como 0. A saída nunca carrega 12,50 da execução antiga.",
+          "exhibit": {
+            "caption": "Duas execuções após um valor válido",
+            "columns": [
+              "Caso",
+              "Nova entrada B2"
+            ],
+            "rows": [
+              [
+                "1",
+                "Célula efetivamente vazia"
+              ],
+              [
+                "2",
+                "0 numérico"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "caso1-status",
+              "label": "Caso 1: status C2",
+              "answers": [
+                "SEM VALOR"
+              ],
+              "feedback": "A ausência recebeu diagnóstico próprio.",
+              "retry": "Em B2 vazia, não se atribui valor zero. Use SEM VALOR.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "caso1-saida",
+              "label": "Caso 1: conteúdo de D2",
+              "answers": [
+                "VAZIA"
+              ],
+              "feedback": "O valor anterior foi removido.",
+              "retry": "D2 é limpa antes da validação e não recebe outro número.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "caso2-saida",
+              "label": "Caso 2: conteúdo de D2",
+              "answers": [
+                "0"
+              ],
+              "feedback": "Zero numérico é copiado como valor válido.",
+              "retry": "Aplique a regra dos valores numéricos, mesmo quando o valor for zero.",
+              "numeric": true,
+              "ignoreCase": false
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "triagem-valores-excel",
+      "title": "Triagem de valores no Excel",
+      "summary": "Conferir campo vazio, zero válido e erro de célula sem deixar o total de uma execução anterior.",
+      "device": "external_environment_required",
+      "minutes": 42,
+      "prerequisites": [
+        "vba-entrada-e-cancelamento"
+      ],
+      "environment": "Excel desktop com VBA permitido. Salve a planilha inicial .xlsx como uma cópia local .xlsm. A macro de referência ainda precisa ser executada no Excel.",
+      "files": [
+        {
+          "path": "projects/b02/triagem_valores.xlsx",
+          "label": "Baixar planilha de triagem"
+        }
+      ],
+      "steps": [
+        "Insira um módulo padrão na cópia. Confira a aba Triagem e os endereços A2 (pedido), B2 (valor de origem), C2 (diagnóstico) e D2 (valor validado).",
+        "Leia B2 como Variant, limpe apenas D2 e defina um status para erro, ausência, número ou tipo inesperado. Na planilha fictícia os valores aceitos são pequenos e de até duas casas decimais.",
+        "Faça a primeira execução com B2 numérica (12,50), depois limpe B2, rode de novo e confira que o valor antigo desapareceu. Digite 0 e confirme a diferença entre zero e vazio.",
+        "Por último, configure B2 temporariamente como =1/0 e confira o diagnóstico de erro, sem mexer na coluna A ou nos dados originais da planilha inicial."
+      ],
+      "reference": {
+        "language": "VBA",
+        "code": "Option Explicit\n\nPublic Sub ConferirValor()\n    Dim dados As Worksheet\n    Dim bruto As Variant\n    Dim valor As Currency\n\n    Set dados = ThisWorkbook.Worksheets(\"Triagem\")\n    bruto = dados.Range(\"B2\").Value2\n    dados.Range(\"D2\").ClearContents\n\n    If IsError(bruto) Then\n        dados.Range(\"C2\").Value2 = \"ERRO DE CELULA\"\n    ElseIf IsEmpty(bruto) Then\n        dados.Range(\"C2\").Value2 = \"SEM VALOR\"\n    ElseIf VarType(bruto) = vbDouble Then\n        valor = CCur(bruto)\n        dados.Range(\"C2\").Value2 = \"OK\"\n        dados.Range(\"D2\").Value2 = valor\n    Else\n        dados.Range(\"C2\").Value2 = \"REVISAR TIPO\"\n    End If\nEnd Sub",
+        "output": "C2 recebe o diagnóstico; D2 só contém valor após validação numérica.",
+        "environment": "Excel desktop autorizado. Saída esperada obtida pela leitura do código. A execução em Excel ainda precisa ser conferida."
+      },
+      "cases": [
+        {
+          "label": "B2 numérica · 12,50",
+          "output": "C2 = OK\nD2 = 12,50"
+        },
+        {
+          "label": "B2 vazia após execução válida",
+          "output": "C2 = SEM VALOR\nD2 vazia"
+        },
+        {
+          "label": "B2 zero numérico",
+          "output": "C2 = OK\nD2 = 0"
+        },
+        {
+          "label": "B2 com erro de fórmula",
+          "output": "C2 = ERRO DE CELULA\nD2 vazia"
+        }
+      ],
+      "checklist": [
+        "A leitura preservou o tipo de B2 até a validação.",
+        "Foram conferidas as quatro saídas no Excel.",
+        "O diagnóstico não reaproveitou D2 da execução anterior e nenhuma coluna de origem foi apagada."
+      ]
+    }
+  ]
+}

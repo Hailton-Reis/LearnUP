@@ -227,3 +227,10 @@ details summary { min-height: 44px; padding: .5rem 0; cursor: pointer; font-weig
 .trace thead th { background: var(--soft); }
 .trace tbody th { font-weight: 550; }
 .practice-filters { margin-block: 0 .65rem; }
+
+.exercise-exhibit { margin-block: .7rem; }
+.exercise-exhibit th, .exercise-exhibit td { min-width: 5.5rem; }
+.guided-fields { display: grid; gap: .76rem; margin-top: .65rem; }
+.guided-field { display: grid; gap: .3rem; background: var(--bg); padding: .65rem; border-radius: 8px; }
+.guided-field label { font-weight: 680; }
+.guided-field [aria-invalid="true"] { border-color: var(--warn); }

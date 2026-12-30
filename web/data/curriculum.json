@@ -30,6 +30,18 @@
           ],
           "project": "validador-de-totais",
           "source": "modules/a02.json"
+        },
+        {
+          "id": "a03",
+          "title": "Textos e identificadores",
+          "description": "Recorte, normalize e inspecione campos de uma exportação sem perder o formato da chave.",
+          "lessons": [
+            "strings-e-recortes",
+            "strings-e-limpeza",
+            "strings-parse-e-saida"
+          ],
+          "project": "triagem-textos-python",
+          "source": "modules/a03.json"
         }
       ]
     },
@@ -51,6 +63,18 @@
           ],
           "project": "macro-pedido-excel",
           "source": "modules/b01.json"
+        },
+        {
+          "id": "b02",
+          "title": "Tipos, datas e validação de entradas",
+          "description": "Diferencie vazio, zero e erro. Trate valores monetários e reprocesse saídas com segurança.",
+          "lessons": [
+            "vba-tipos-celula",
+            "vba-datas-e-moeda",
+            "vba-entrada-e-cancelamento"
+          ],
+          "project": "triagem-valores-excel",
+          "source": "modules/b02.json"
         }
       ]
     },
@@ -72,6 +96,18 @@
           ],
           "project": "conciliar-exportacoes-sap",
           "source": "modules/c01.json"
+        },
+        {
+          "id": "c02",
+          "title": "Consultas, layouts e fila fiscal",
+          "description": "Escolha a fonte, reconcilie a exportação e classifique registros de NF-e fictícios.",
+          "lessons": [
+            "sap-consulta-e-transacoes",
+            "sap-layouts-e-conferencia",
+            "sap-fila-nfe-e-danfe"
+          ],
+          "project": "fila-fiscal-ficticia",
+          "source": "modules/c02.json"
         }
       ]
     }

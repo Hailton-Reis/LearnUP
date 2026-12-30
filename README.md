@@ -2,18 +2,19 @@
 
 ## Plataforma web
 
-A plataforma web segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). O catálogo tem quatro módulos, 12 aulas, 36 exercícios e quatro laboratórios.
+A plataforma web segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). O catálogo tem sete módulos, 21 aulas, 63 exercícios e sete laboratórios.
 
-- **Python A01 e A02.** Primeiros passos, tipos, conversões e conferência de totais e limites.
-- **VBA B01.** Ambiente de macros, módulos, declarações e referência explícita à planilha. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
-- **SAP C01.** ERP, contexto da sessão, filtros, conciliação e divergências com arquivos CSV fictícios. A prática não abre conexão com SAP.
+- **Python A01 a A03.** Primeiros passos, tipos, conversões, conferência de totais, recortes e limpeza de texto.
+- **VBA B01 e B02.** Ambiente de macros, declarações, referências explícitas, datas, moeda e validação de entradas. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
+- **SAP C01 e C02.** ERP, sessão, filtros, conciliação, layouts de exportação e triagem fiscal com arquivos CSV fictícios. A prática não abre conexão com SAP.
 
-As questões usam avaliação estática no navegador. Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
+As questões usam avaliação estática no navegador. As análises guiadas apresentam dados tabulares, feedback por campo e uma resolução comentada. Os exemplos Python foram executados com Python local. Os exemplos VBA têm saídas esperadas revisadas no código e aguardam teste no Excel desktop.
 
 Execute na raiz do repositório:
 
     python3 -m http.server 3000 --directory web
     python3 tools/validate_web.py
+    node --test tools/validate_web_study.mjs
 
 Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisitos, questões e saídas de referência dos exemplos. O índice `web/data/curriculum.json` lista as trilhas e os módulos. Cada arquivo em `web/data/modules/` contém suas lições, exercícios e laboratório. `web/assets/js/` contém a interface e a persistência. `web/projects/` contém os arquivos iniciais para baixar.
 

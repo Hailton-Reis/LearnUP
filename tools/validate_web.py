@@ -5,7 +5,7 @@ import json
 import re
 import subprocess
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -92,6 +92,56 @@ def check_sap_lots(project):
     )
 
 
+def check_triage_workbook(project):
+    namespace = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with ZipFile(WEB / project["files"][0]["path"]) as workbook:
+        assert workbook.testzip() is None
+        assert not any("vbaProject" in name for name in workbook.namelist())
+        book = ElementTree.fromstring(workbook.read("xl/workbook.xml"))
+        assert book.find(".//s:sheet", namespace).get("name") == "Triagem"
+        sheet = ElementTree.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
+        cells = {cell.get("r"): cell for cell in sheet.findall(".//s:c", namespace)}
+        assert cells["A2"].find("s:is/s:t", namespace).text == "000087"
+        assert float(cells["B2"].find("s:v", namespace).text) == 12.5
+        for output in ("C2", "D2"):
+            assert cells[output].find("s:v", namespace) is None
+    assert [case["output"] for case in project["cases"]] == [
+        "C2 = OK\nD2 = 12,50", "C2 = SEM VALOR\nD2 vazia",
+        "C2 = OK\nD2 = 0", "C2 = ERRO DE CELULA\nD2 vazia"
+    ]
+
+
+def check_fiscal_queue(project):
+    def read_file(file):
+        with (WEB / file["path"]).open(encoding="utf-8", newline="") as source:
+            return list(csv.DictReader(source, delimiter=";"))
+
+    incoming, reference = map(read_file, project["files"])
+
+    def route(row):
+        if not row["alias"]:
+            return "REVISAR", "ALIAS_AUSENTE"
+        if row["situacao"] == "CANCELADA":
+            return "REVISAR", "CANCELADA"
+        if row["situacao"] != "AUTORIZADA":
+            return "PENDENTE", "SITUACAO_EM_PROCESSAMENTO"
+        if row["arquivo_disponivel"] != "SIM":
+            return "PENDENTE", "ARQUIVO_INDISPONIVEL"
+        return "PRONTO", "OK"
+
+    ids = [row["pedido"] for row in incoming]
+    assert len(ids) == len(set(ids)) and all(re.fullmatch(r"0[0-9]{5}", key) for key in ids)
+    graded = [(row["pedido"], *route(row)) for row in incoming]
+    expected = [(row["pedido"], row["classificacao"], row["motivo"]) for row in reference]
+    assert graded == expected
+    assert project["reference"]["code"] == "\n".join(";".join(row) for row in graded)
+    counts = Counter(result for _, result, _ in graded)
+    assert project["cases"][0]["output"] == (
+        f"PRONTO: {counts['PRONTO']}\nPENDENTE: {counts['PENDENTE']}\n"
+        f"REVISAR: {counts['REVISAR']}\nTotal: {len(set(ids))} pedidos distintos"
+    )
+
+
 def validate_project(project):
     assert project["device"] in DEVICES and project["environment"] and project["checklist"]
     for file in project["files"]:
@@ -114,12 +164,21 @@ def validate_project(project):
         check_workbook(project)
     elif project["id"] == "conciliar-exportacoes-sap":
         check_sap_lots(project)
+    elif project["id"] == "triagem-valores-excel":
+        check_triage_workbook(project)
+    elif project["id"] == "fila-fiscal-ficticia":
+        check_fiscal_queue(project)
 
 
 def validate_exercise(exercise):
-    answer = exercise["answer"]
+    answer = exercise.get("answer")
     kind = exercise["type"]
     language = exercise.get("language", "Python")
+    if "exhibit" in exercise:
+        exhibit = exercise["exhibit"]
+        assert exhibit["caption"] and len(exhibit["columns"]) >= 2 and exhibit["rows"]
+        assert all(len(row) == len(exhibit["columns"]) and all(isinstance(cell, str) for cell in row)
+                   for row in exhibit["rows"])
     assert exercise["hint"] and exercise["explanation"] and exercise["skill"]
     if kind == "choice":
         options = indexed(exercise["options"])
@@ -127,9 +186,10 @@ def validate_exercise(exercise):
         assert all(option["feedback"] for option in options.values())
     elif kind == "order":
         items = indexed(exercise["items"])
-        assert len(answer) == len(items) and set(answer) == items.keys()
-        if language == "Python":
-            check_python("\n".join(items[item]["text"] for item in answer), exercise["expectedOutput"])
+        for solution in [answer, *exercise.get("alternatives", [])]:
+            assert len(solution) == len(items) and set(solution) == items.keys()
+            if language == "Python":
+                check_python("\n".join(items[item]["text"] for item in solution), exercise["expectedOutput"])
     elif kind == "fill":
         code = exercise["code"].replace("___", answer)
         assert code != exercise["code"] and "___" not in code
@@ -138,6 +198,13 @@ def validate_exercise(exercise):
     elif kind == "output":
         if language == "Python":
             check_python(exercise["code"], answer)
+    elif kind == "fields":
+        fields = indexed(exercise["fields"])
+        assert len(fields) >= 2
+        for field in fields.values():
+            assert field["label"] and field["feedback"] and field["retry"]
+            answers = field["answers"]
+            assert isinstance(answers, list) and answers and all(isinstance(text, str) and text.strip() for text in answers)
     else:
         raise AssertionError(f"Unsupported exercise type: {kind}")
 

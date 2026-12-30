@@ -1,0 +1,583 @@
+{
+  "lessons": [
+    {
+      "id": "sap-consulta-e-transacoes",
+      "version": 1,
+      "title": "Escolha a consulta pela pergunta de negócio",
+      "minutes": 20,
+      "device": "universal",
+      "prerequisites": [
+        "sap-conciliacao-segura"
+      ],
+      "objective": "Relacionar perguntas de trabalho a documentos e consultas de leitura, considerando o sistema e o acesso disponível.",
+      "recall": "Você precisa explicar uma saída de estoque. Um pedido de compra e um documento de material fornecem a mesma evidência?",
+      "sections": [
+        {
+          "heading": "Escreva o que precisa ser comprovado",
+          "body": "Para conferir a referência de um pedido, procure a consulta de compras adequada. Para investigar uma movimentação, documente qual evento de estoque, data e centro quer analisar. Para um documento contábil, procure a fonte financeira. Começar pela pergunta evita juntar relatórios que medem etapas diferentes do mesmo processo."
+        },
+        {
+          "heading": "Use exemplos de transações como vocabulário",
+          "body": "Em alguns ambientes SAP GUI, ME23N é usada para exibir um pedido de compra, MB51 para consultar documentos de material e J1BNFE para rotinas de monitoramento de NF-e. Os nomes de aplicativos equivalentes, seleções e operações dependem da versão, da configuração e das permissões. Confirme esses detalhes com a documentação e o procedimento interno antes de planejar a extração."
+        },
+        {
+          "heading": "Escolha a unidade de análise da consulta",
+          "body": "Uma pesquisa por pedido e um relatório por item podem produzir totais parecidos e números de linhas diferentes. Especifique o que uma linha representa e quais campos formam a chave. Para um item de pedido, pedido + item costuma ser uma combinação inicial a confirmar no contrato do relatório."
+        },
+        {
+          "heading": "Fixe o limite da atividade",
+          "body": "Neste módulo, nenhuma transação real é executada. Use as fichas e registros fictícios para escolher a evidência. Quando houver homologação autorizada, valide o fluxo com o responsável pela área e faça primeiro uma consulta pequena de leitura."
+        }
+      ],
+      "example": {
+        "language": "Ficha de consulta",
+        "code": "Pergunta: Qual movimentação confirmou a saída da peça?\nEscopo: centro N01, data de lançamento 2026-09-05\nGranularidade: item de documento de material\nControle: conferir documento e item para evitar contar duas vezes",
+        "output": "A evidência pertence ao relatório de movimentação ou documento de material, com o recorte documentado.",
+        "environment": "Caso fictício para conferência local. Nenhuma etapa exige acesso ao SAP da empresa."
+      },
+      "terms": {
+        "material document": "documento de material",
+        "posting date": "data de lançamento",
+        "read-only": "somente leitura"
+      },
+      "review": "Diferencie a pergunta “quanto pedi” da pergunta “quanto movimentou”. Qual registro responde diretamente a cada uma?",
+      "references": [
+        {
+          "label": "SAP Learning · processos em SAP Cloud ERP",
+          "url": "https://learning.sap.com/courses/exploring-sap-cloud-erp"
+        },
+        {
+          "label": "SAP Help · documentação SAP S/4HANA por versão",
+          "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c02-evidencia-movimento",
+          "skill": "Escolher a fonte de uma movimentação",
+          "type": "choice",
+          "prompt": "Qual é a melhor primeira evidência de uma saída efetivamente registrada em estoque?",
+          "hint": "Identifique o documento gerado pelo próprio evento de movimentação.",
+          "explanation": "Um documento de material registra a movimentação. O pedido pode ser uma referência complementar.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "O número de um pedido de compra.",
+              "feedback": "O pedido descreve intenção e não comprova o movimento."
+            },
+            {
+              "id": "2",
+              "text": "O documento de material da saída.",
+              "feedback": "Esse registro é evidência da movimentação registrada."
+            },
+            {
+              "id": "3",
+              "text": "O nome ou grupo do fornecedor.",
+              "feedback": "O cadastro não confirma o que aconteceu com o estoque."
+            }
+          ]
+        },
+        {
+          "id": "c02-transacao-versao",
+          "skill": "Verificar escopo e permissão",
+          "type": "choice",
+          "prompt": "Um colega usa MB51 em outra versão. Qual passo vem antes de reproduzir a rotina?",
+          "hint": "Separe o conhecimento do código da confirmação do ambiente.",
+          "explanation": "A consulta útil depende da finalidade e do contexto autorizado, mesmo quando o código da transação é conhecido.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Copiar todas as seleções que ele usa.",
+              "feedback": "Seleções e acesso podem variar entre ambientes."
+            },
+            {
+              "id": "2",
+              "text": "Confirmar sistema, interface, autorização e campos disponíveis.",
+              "feedback": "O mesmo código não garante os mesmos recursos ou o mesmo recorte."
+            },
+            {
+              "id": "3",
+              "text": "Escolher a primeira opção com o nome parecido.",
+              "feedback": "A semelhança do nome não define o evento ou a granularidade."
+            }
+          ]
+        },
+        {
+          "id": "c02-escolher-fonte",
+          "skill": "Mapear três perguntas a uma fonte",
+          "type": "fields",
+          "prompt": "Use PEDIDO, MATERIAL ou MONITOR para classificar cada pergunta.",
+          "hint": "Um compromisso de compra, um movimento registrado e um estado fiscal são evidências diferentes.",
+          "explanation": "Itens encomendados pertencem ao pedido. Uma saída registrada pertence ao documento de material. A situação de processamento fiscal deve ser consultada na fonte operacional autorizada de NF-e.",
+          "exhibit": {
+            "caption": "Perguntas de três áreas",
+            "columns": [
+              "Área",
+              "Pergunta"
+            ],
+            "rows": [
+              [
+                "Compras",
+                "Quais itens foram encomendados?"
+              ],
+              [
+                "Estoque",
+                "Qual registro confirma a saída?"
+              ],
+              [
+                "Fiscal",
+                "Qual a situação exibida da NF-e?"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "compras",
+              "label": "Fonte para Compras",
+              "answers": [
+                "PEDIDO"
+              ],
+              "feedback": "O pedido guarda os itens encomendados.",
+              "retry": "Procure o documento que registra os itens pretendidos.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "estoque",
+              "label": "Fonte para Estoque",
+              "answers": [
+                "MATERIAL"
+              ],
+              "feedback": "O documento de material registra o movimento.",
+              "retry": "Procure a evidência da movimentação já registrada.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "fiscal",
+              "label": "Fonte para Fiscal",
+              "answers": [
+                "MONITOR"
+              ],
+              "feedback": "A consulta autorizada acompanha a situação fiscal.",
+              "retry": "Procure o monitor ou a fonte fiscal autorizada.",
+              "numeric": false,
+              "ignoreCase": true
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "sap-layouts-e-conferencia",
+      "version": 1,
+      "title": "Compare layouts e reconcilie exportações",
+      "minutes": 24,
+      "device": "universal",
+      "prerequisites": [
+        "sap-consulta-e-transacoes"
+      ],
+      "objective": "Verificar o contrato de uma exportação e reconciliar chaves, filtros e totais mesmo quando as colunas mudam de ordem.",
+      "recall": "Dois arquivos vieram do mesmo relatório com layouts diferentes. A quinta coluna ainda tem necessariamente o mesmo significado?",
+      "sections": [
+        {
+          "heading": "O layout é parte do contrato de entrega",
+          "body": "Em relatórios tabulares, um layout pode mover, esconder ou acrescentar colunas. Antes de decidir a regra de importação, registre quais colunas são obrigatórias e qual unidade cada uma usa. Mapeie cabeçalhos conhecidos por nome, renomeie de modo explícito e acuse o que faltar ou estiver duplicado."
+        },
+        {
+          "heading": "Confirme o recorte e a granularidade",
+          "body": "Use o tipo de data, intervalo, centro e status registrados na extração. Um resumo por documento usa outro nível que um relatório por item. Se a pergunta é por item, contar documento único é insuficiente. Identifique uma combinação de campos que represente cada linha."
+        },
+        {
+          "heading": "Use verificações que apontam causas diferentes",
+          "body": "Contagem bruta testa a importação. Contagem de chaves únicas evidencia repetições. Soma por centro ou período valida a agregação. Um total geral igual pode esconder um item errado compensado por outro. Separe os controles e inspecione amostras na origem."
+        },
+        {
+          "heading": "Mostre o que não pode entrar no cálculo",
+          "body": "Quando faltar uma coluna obrigatória ou houver um valor sem unidade conhecida, marque a extração como incompleta. Evite converter um código de documento em número, pois os zeros fazem parte da chave. Preserve o bruto e deixe a fila de exceções identificável para correção."
+        }
+      ],
+      "example": {
+        "language": "Layouts fictícios",
+        "code": "Layout A: documento | item | centro | valor_centavos\nLayout B: centro | valor_centavos | item | documento\nContrato: os quatro campos são obrigatórios\nGranularidade: documento + item",
+        "output": "As posições mudaram. Reordene pelo cabeçalho e preserve documento e item como texto.",
+        "environment": "Caso fictício para conferência local. Nenhuma etapa exige acesso ao SAP da empresa."
+      },
+      "terms": {
+        "layout": "layout ou disposição de colunas",
+        "required field": "campo obrigatório",
+        "subtotal by center": "subtotal por centro"
+      },
+      "review": "Se o total geral bateu, mas o subtotal de um centro divergiu, quais linhas você amostraria para investigar?",
+      "references": [
+        {
+          "label": "SAP Help · documentação do sistema e dos relatórios",
+          "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"
+        },
+        {
+          "label": "Python · CSV e tratamento de cabeçalhos",
+          "url": "https://docs.python.org/pt-br/3/library/csv.html"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c02-ordem-layout",
+          "skill": "Ordenar a conferência de um layout",
+          "type": "order",
+          "prompt": "Organize o antes, durante e depois de uma exportação de itens.",
+          "hint": "Defina o dado esperado antes de testar se a saída corresponde.",
+          "explanation": "Fixe o recorte, compare o esquema e só então interprete contagens e valores.",
+          "language": "Processo",
+          "answer": [
+            "recorte",
+            "mapear",
+            "validar"
+          ],
+          "items": [
+            {
+              "id": "validar",
+              "text": "Conciliar contagens, chaves únicas e subtotais por centro"
+            },
+            {
+              "id": "recorte",
+              "text": "Documentar recorte e granularidade"
+            },
+            {
+              "id": "mapear",
+              "text": "Mapear os cabeçalhos e conferir as colunas obrigatórias"
+            }
+          ]
+        },
+        {
+          "id": "c02-coluna-ausente",
+          "skill": "Tratar um campo obrigatório ausente",
+          "type": "choice",
+          "prompt": "O layout não exportou o número do item, obrigatório para a chave. O que fazer?",
+          "hint": "A chave precisa distinguir itens do mesmo documento.",
+          "explanation": "Uma fonte incompleta precisa ser revisada antes de formar o resultado definitivo.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Usar somente o documento.",
+              "feedback": "Itens do mesmo documento poderiam ser confundidos."
+            },
+            {
+              "id": "2",
+              "text": "Acusar a falta da coluna e solicitar uma exportação com a granularidade correta.",
+              "feedback": "Isso preserva as regras da chave."
+            },
+            {
+              "id": "3",
+              "text": "Atribuir o item 00010 a todas as linhas.",
+              "feedback": "Esse dado seria fabricado e invalidaria a conciliação."
+            }
+          ]
+        },
+        {
+          "id": "c02-reconciliar-por-centro",
+          "skill": "Conferir quantidade e subtotal pela tabela",
+          "type": "fields",
+          "prompt": "Use documento + item como chave. Some todos os valores de N01 e compare o número de documentos com o número de linhas.",
+          "hint": "000123 aparece em dois itens diferentes. Conte linhas e documentos separadamente.",
+          "explanation": "Há três linhas, mas dois documentos. N01 contém 9000 e 3500, que somam 12500 centavos. O item de R02 fica fora desse subtotal.",
+          "exhibit": {
+            "caption": "Exportação fictícia por item",
+            "columns": [
+              "Documento",
+              "Item",
+              "Centro",
+              "Valor (centavos)"
+            ],
+            "rows": [
+              [
+                "000123",
+                "00010",
+                "N01",
+                "9000"
+              ],
+              [
+                "000123",
+                "00020",
+                "N01",
+                "3500"
+              ],
+              [
+                "000124",
+                "00010",
+                "R02",
+                "6000"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "linhas",
+              "label": "Quantidade de linhas",
+              "answers": [
+                "3"
+              ],
+              "feedback": "Cada linha representa um item.",
+              "retry": "Conte as três linhas da tabela.",
+              "numeric": true,
+              "ignoreCase": false
+            },
+            {
+              "id": "documentos",
+              "label": "Quantidade de documentos distintos",
+              "answers": [
+                "2"
+              ],
+              "feedback": "Os itens de 000123 compartilham o mesmo documento.",
+              "retry": "Um documento pode aparecer em mais de uma linha.",
+              "numeric": true,
+              "ignoreCase": false
+            },
+            {
+              "id": "n01",
+              "label": "Subtotal de N01 em centavos",
+              "answers": [
+                "12500"
+              ],
+              "feedback": "Você somou apenas as linhas do centro N01.",
+              "retry": "Some 9000 e 3500. A linha de R02 pertence a outro centro.",
+              "numeric": true,
+              "ignoreCase": false
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "sap-fila-nfe-e-danfe",
+      "version": 1,
+      "title": "Organize uma fila de NF-e e DANFE",
+      "minutes": 27,
+      "device": "universal",
+      "prerequisites": [
+        "sap-layouts-e-conferencia"
+      ],
+      "objective": "Distinguir XML, DANFE e situação fiscal, classificando uma fila de documentos fictícios com rastreabilidade.",
+      "recall": "Um PDF de DANFE foi encontrado numa pasta. Só o PDF comprova a situação fiscal atual da NF-e?",
+      "sections": [
+        {
+          "heading": "Diferencie documento eletrônico e representação auxiliar",
+          "body": "NF-e é um documento fiscal eletrônico. No fluxo usual, o XML contém os dados eletrônicos, e o DANFE é uma representação auxiliar que acompanha a operação e facilita a consulta. Ter um PDF em uma pasta não prova que a situação fiscal esteja atualizada. Consulte a fonte fiscal autorizada e siga o procedimento da empresa."
+        },
+        {
+          "heading": "Organize por identificador e evidência",
+          "body": "Para este laboratório usamos pseudocódigos NF-SIM, não chaves válidas nem notas reais. Na operação, preserve a chave de acesso quando exigida pelo processo e evite transportar dados corporativos para o ambiente de estudo. Uma pendência de arquivo é diferente de uma pendência fiscal. Separe esses motivos na fila."
+        },
+        {
+          "heading": "Use uma ordem de decisão explícita",
+          "body": "Aplicaremos uma regra didática. Alias ausente vai para REVISAR. Situação CANCELADA também vai para REVISAR, mesmo se houver arquivo. Se a situação ainda não é AUTORIZADA, o registro fica PENDENTE. Se é AUTORIZADA mas o arquivo não está disponível, fica PENDENTE por arquivo. Só o restante entra como PRONTO para a etapa simulada de organização."
+        },
+        {
+          "heading": "Dê nome ao motivo, e não só ao resultado",
+          "body": "Guarde pedido, motivo e origem. Isso permite revisar o mesmo lote depois sem duplicar registros. A chave da fila fictícia é o pedido. Caso a operação real admita várias notas por pedido, ajuste a granularidade antes de repetir a regra. Nenhuma atividade deste módulo exige baixar documentos reais."
+        }
+      ],
+      "example": {
+        "language": "Fila fictícia",
+        "code": "000041 | AUTORIZADA | NF-SIM-41 | arquivo SIM\n000042 | AUTORIZADA | NF-SIM-42 | arquivo NAO\n000043 | CANCELADA  | NF-SIM-43 | arquivo SIM",
+        "output": "000041 PRONTO; 000042 PENDENTE por arquivo; 000043 REVISAR por situação cancelada.",
+        "environment": "Caso fictício para conferência local. Nenhuma etapa exige acesso ao SAP da empresa."
+      },
+      "terms": {
+        "electronic invoice": "nota fiscal eletrônica",
+        "supporting document": "documento auxiliar",
+        "exception queue": "fila de exceções"
+      },
+      "review": "Por que o pedido cancelado com DANFE disponível não deve seguir a mesma fila de um pedido autorizado com arquivo indisponível?",
+      "references": [
+        {
+          "label": "CONFAZ · Ajuste SINIEF 07/05, institui a NF-e e o DANFE",
+          "url": "https://www.confaz.fazenda.gov.br/legislacao/ajustes/2005/AJ_007_05"
+        },
+        {
+          "label": "SAP Help · documentação SAP ERP e localização no sistema em uso",
+          "url": "https://help.sap.com/"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "c02-nfe-danfe",
+          "skill": "Distinguir XML e DANFE",
+          "type": "choice",
+          "prompt": "A pasta tem o PDF do DANFE. Qual conclusão cabe?",
+          "hint": "Separe o arquivo encontrado do estado confirmado pela fonte.",
+          "explanation": "DANFE e XML cumprem papéis distintos. A situação atual precisa de evidência da origem autorizada.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "O PDF sozinho confirma a situação fiscal atual.",
+              "feedback": "A presença de arquivo não substitui consulta autorizada."
+            },
+            {
+              "id": "2",
+              "text": "O PDF é uma representação auxiliar; confirme a situação na fonte autorizada.",
+              "feedback": "O papel do DANFE e o estado fiscal são verificações distintas."
+            },
+            {
+              "id": "3",
+              "text": "O PDF e o XML sempre contêm os mesmos dados no mesmo formato.",
+              "feedback": "São representações com finalidades diferentes."
+            }
+          ]
+        },
+        {
+          "id": "c02-cancelada-prioridade",
+          "skill": "Aplicar a prioridade das exceções",
+          "type": "choice",
+          "prompt": "Segundo a regra deste exercício, o que fazer quando a situação é CANCELADA, mas o arquivo está disponível?",
+          "hint": "A ordem da regra verifica cancelamento antes do arquivo.",
+          "explanation": "Uma condição fiscal impeditiva não vira um caso de organização apenas porque há um PDF.",
+          "answer": "2",
+          "options": [
+            {
+              "id": "1",
+              "text": "Marcar PRONTO.",
+              "feedback": "A situação cancelada deve ter prioridade sobre a disponibilidade de arquivo."
+            },
+            {
+              "id": "2",
+              "text": "Marcar REVISAR e registrar o motivo.",
+              "feedback": "A exceção fiscal precisa de revisão."
+            },
+            {
+              "id": "3",
+              "text": "Marcar PENDENTE por arquivo.",
+              "feedback": "O arquivo está disponível; essa não é a razão da exceção."
+            }
+          ]
+        },
+        {
+          "id": "c02-fila-triagem",
+          "skill": "Classificar documentos de uma fila fictícia",
+          "type": "fields",
+          "prompt": "Classifique cada pedido como PRONTO, PENDENTE ou REVISAR pela regra estudada.",
+          "hint": "Cheque alias e cancelamento antes de verificar autorização e disponibilidade de arquivo.",
+          "explanation": "000041 satisfaz todos os critérios e está PRONTO. 000042 é autorizado, mas sem arquivo: PENDENTE. 000044 não tem alias, por isso é REVISAR mesmo com arquivo marcado como disponível.",
+          "exhibit": {
+            "caption": "Fila de conferência",
+            "columns": [
+              "Pedido",
+              "Situação",
+              "Alias",
+              "Arquivo"
+            ],
+            "rows": [
+              [
+                "000041",
+                "AUTORIZADA",
+                "NF-SIM-41",
+                "SIM"
+              ],
+              [
+                "000042",
+                "AUTORIZADA",
+                "NF-SIM-42",
+                "NAO"
+              ],
+              [
+                "000044",
+                "AUTORIZADA",
+                "Vazio",
+                "SIM"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "a",
+              "label": "Classificação do pedido 000041",
+              "answers": [
+                "PRONTO"
+              ],
+              "feedback": "Alias, autorização e arquivo estão presentes.",
+              "retry": "Confirme os três critérios da etapa de organização.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "b",
+              "label": "Classificação do pedido 000042",
+              "answers": [
+                "PENDENTE"
+              ],
+              "feedback": "Falta o arquivo, apesar da autorização.",
+              "retry": "Não confunda autorização presente com arquivo disponível.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "d",
+              "label": "Classificação do pedido 000044",
+              "answers": [
+                "REVISAR"
+              ],
+              "feedback": "A regra dá prioridade à falta de alias.",
+              "retry": "A primeira verificação exige um alias identificado.",
+              "numeric": false,
+              "ignoreCase": true
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "fila-fiscal-ficticia",
+      "title": "Monte a fila fiscal de um lote fictício",
+      "summary": "Classifique cinco pedidos e registre por que cada documento está pronto, pendente ou em revisão.",
+      "device": "universal",
+      "minutes": 36,
+      "prerequisites": [
+        "sap-fila-nfe-e-danfe"
+      ],
+      "environment": "Arquivos CSV sintéticos, sem chaves reais ou notas da empresa. Resolva em planilha, no papel ou com a prática da aula. Nenhum SAP ou DANFE real é solicitado.",
+      "files": [
+        {
+          "path": "projects/c02/lote_fiscal.csv",
+          "label": "Baixar lote fictício"
+        },
+        {
+          "path": "projects/c02/gabarito_fila.csv",
+          "label": "Baixar gabarito para conferir depois"
+        }
+      ],
+      "steps": [
+        "Abra o lote com delimitador ;. Guarde pedido como texto e anote que a granularidade é um pedido por linha neste cenário.",
+        "Antes de abrir o gabarito, classifique cada linha. Registre alias ausente e cancelamento antes das pendências de situação ou arquivo.",
+        "Conte resultados por classificação. Compare também os motivos por pedido para detectar erros que se compensam na contagem.",
+        "Rode a mesma regra novamente sobre a entrada original. A fila continua com cinco pedidos distintos. Escreva o que mudaria se um pedido real pudesse ter mais de uma nota."
+      ],
+      "reference": {
+        "language": "Registro de referência",
+        "code": "000041;PRONTO;OK\n000042;PENDENTE;ARQUIVO_INDISPONIVEL\n000043;REVISAR;CANCELADA\n000044;REVISAR;ALIAS_AUSENTE\n000045;PENDENTE;SITUACAO_EM_PROCESSAMENTO",
+        "output": "Cinco pedidos distintos, com situação e motivo em cada linha."
+      },
+      "cases": [
+        {
+          "label": "Lote completo",
+          "output": "PRONTO: 1\nPENDENTE: 2\nREVISAR: 2\nTotal: 5 pedidos distintos"
+        }
+      ],
+      "checklist": [
+        "Os cinco IDs mantiveram os zeros e continuam distintos.",
+        "A classificação segue a prioridade de alias e cancelamento.",
+        "Cada pendência tem um motivo que permite retornar ao registro original."
+      ]
+    }
+  ]
+}

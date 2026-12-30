@@ -1,0 +1,501 @@
+{
+  "lessons": [
+    {
+      "id": "strings-e-recortes",
+      "version": 1,
+      "title": "Leia caracteres, posições e recortes",
+      "minutes": 18,
+      "device": "universal",
+      "prerequisites": [
+        "operadores-e-limites"
+      ],
+      "objective": "Recortar partes de um identificador com base em um formato documentado, preservando zeros.",
+      "recall": "O código de centro 0010 deve continuar com quatro caracteres. Qual tipo de Python você escolhe para guardá-lo?",
+      "sections": [
+        {
+          "heading": "Uma string é uma sequência de caracteres",
+          "body": "Cada posição é um índice, começando em 0. Num código \"AB-000042\", o índice 0 é A, o índice 2 é o hífen e o índice -1 é o último caractere, 2. O índice faz sentido depois de conhecer o formato. Se a entrada for vazia, tentar ler codigo[0] gera IndexError."
+        },
+        {
+          "heading": "O limite direito de um recorte fica de fora",
+          "body": "codigo[0:2] usa os índices 0 e 1. O índice 2 é o ponto de parada. codigo[:2] usa a mesma faixa e codigo[3:] começa depois do hífen. Em texto curto o recorte pode devolver uma parte menor ou vazia em vez de falhar. Isso permite lidar com tamanhos, mas não garante que a entrada seguia o formato."
+        },
+        {
+          "heading": "Diferencie estrutura de aparência",
+          "body": "A sequência pode ter a mesma extensão e ainda indicar outro tipo de registro. Se o contrato exige duas letras, um hífen e seis dígitos, separar com recortes fixa o significado de cada posição. Antes de automatizar o registro, documente também o que fazer com hífen ausente e prefixo inesperado."
+        },
+        {
+          "heading": "Confira dois extremos",
+          "body": "O caso AB-000001 confirma os zeros. O caso AB- testa a parte que faltou. Obtenha a saída manualmente antes de executar. Quando encontrar sufixo vazio, não use uma chave fabricada para completar a importação."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "codigo = \"AB-000042\"\nprefixo = codigo[:2]\nnumero = codigo[3:]\nprint(prefixo, numero, codigo[-1])",
+        "output": "AB 000042 2"
+      },
+      "terms": {
+        "index": "índice",
+        "slice": "recorte",
+        "suffix": "sufixo"
+      },
+      "review": "Escreva os índices de AB-000042 no papel. Qual faixa contém o hífen e qual recorte começa depois dele?",
+      "references": [
+        {
+          "label": "Python Tutorial · indexação e recortes",
+          "url": "https://docs.python.org/pt-br/3/tutorial/introduction.html#text"
+        },
+        {
+          "label": "Python · operações de sequência",
+          "url": "https://docs.python.org/pt-br/3/builtins/stdtypes.html#text-sequence-type-str"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a03-limite-recorte",
+          "skill": "Prever um recorte de string",
+          "type": "output",
+          "prompt": "O que aparece na tela?",
+          "hint": "O primeiro recorte termina antes do hífen. O segundo começa dois caracteres antes do fim.",
+          "explanation": "codigo[:2] devolve CD. codigo[-2:] preserva os últimos caracteres 0 e 7.",
+          "code": "codigo = \"CD-001207\"\nprint(codigo[:2], codigo[-2:])",
+          "answer": "CD 07"
+        },
+        {
+          "id": "a03-sufixo-recorte",
+          "skill": "Recortar um sufixo",
+          "type": "fill",
+          "prompt": "Complete o índice inicial para imprimir apenas 000042.",
+          "hint": "O hífen está no índice 2. Comece no primeiro caractere depois dele.",
+          "explanation": "Começar no índice 3 mantém os seis caracteres identificadores.",
+          "code": "codigo = \"AB-000042\"\nprint(codigo[___:])",
+          "answer": "3",
+          "expectedOutput": "000042"
+        },
+        {
+          "id": "a03-inspecionar-conjunto",
+          "skill": "Extrair partes sem perder a chave",
+          "type": "fields",
+          "prompt": "Use codigo[:2] e codigo[3:] sobre os registros. Preserve todos os zeros.",
+          "hint": "Conte os índices a partir de zero e ignore o hífen ao começar o segundo recorte.",
+          "explanation": "Em AB-000001, codigo[3:] devolve 000001. Em CD-012340, codigo[:2] devolve CD. A entrada EF- não tem nenhum caractere após o separador e produz sufixo vazio.",
+          "exhibit": {
+            "caption": "Três códigos recebidos",
+            "columns": [
+              "Linha",
+              "Código"
+            ],
+            "rows": [
+              [
+                "1",
+                "AB-000001"
+              ],
+              [
+                "2",
+                "CD-012340"
+              ],
+              [
+                "3",
+                "EF-"
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "numero-1",
+              "label": "Sufixo da linha 1",
+              "answers": [
+                "000001"
+              ],
+              "feedback": "Os zeros continuam na chave.",
+              "retry": "O texto após o hífen tem seis caracteres.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "prefixo-2",
+              "label": "Prefixo da linha 2",
+              "answers": [
+                "CD"
+              ],
+              "feedback": "Foram usados os índices 0 e 1.",
+              "retry": "Use apenas os dois primeiros caracteres.",
+              "numeric": false,
+              "ignoreCase": true
+            },
+            {
+              "id": "tamanho-3",
+              "label": "Quantidade de caracteres no sufixo da linha 3",
+              "answers": [
+                "0"
+              ],
+              "feedback": "Não há caracteres após o hífen.",
+              "retry": "Conte apenas o que vem depois do hífen.",
+              "numeric": true,
+              "ignoreCase": false
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "strings-e-limpeza",
+      "version": 1,
+      "title": "Limpe textos com regras explícitas",
+      "minutes": 21,
+      "device": "universal",
+      "prerequisites": [
+        "strings-e-recortes"
+      ],
+      "objective": "Aplicar strip, replace e upper preservando o dado bruto e usando a regra correta por coluna.",
+      "recall": "Ao importar “ 0010 ”, o que deve ser removido sem alterar o valor do identificador?",
+      "sections": [
+        {
+          "heading": "Use strip() para remover espaços de borda",
+          "body": "strip() remove espaços em branco no início e no fim, sem tocar nos espaços internos. O valor original não muda porque strings são imutáveis. Salve a saída num novo nome para poder comparar com a entrada. Use repr() durante o diagnóstico quando precisar tornar visíveis os espaços de borda."
+        },
+        {
+          "heading": "Use replace() apenas sobre uma regra documentada",
+          "body": "replace(\" \", \"\") remove todos os espaços comuns do texto, inclusive internos. Isso serve se o contrato do código disser que espaços internos são ruído. A mesma operação transformaria \"Rio Verde\" em \"RioVerde\", o que pode atrapalhar busca e conciliação. Faça a limpeza por campo, não no arquivo inteiro de uma vez."
+        },
+        {
+          "heading": "Normalize caixa quando o significado permitir",
+          "body": "upper() transforma letras em maiúsculas. Use para etiquetas de status quando \"aberto\" e \"ABERTO\" representam o mesmo estado. Num campo livre, preserve a grafia se a área responsável exigir. Normalizar uma etiqueta não valida sua presença no conjunto de status aceitos."
+        },
+        {
+          "heading": "Pense no antes e depois",
+          "body": "Em identificadores, resultados iguais podem vir de valores brutos diferentes após a limpeza. Guarde ambos para auditar. Se o texto fica vazio, registre essa observação antes de usar o resultado em uma junção."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "centro_bruto = \"  ab-0010  \"\ncentro = centro_bruto.strip().upper()\nnome = \"  Rio Verde  \".strip()\nprint(repr(centro_bruto))\nprint(centro)\nprint(nome)",
+        "output": "'  ab-0010  '\nAB-0010\nRio Verde"
+      },
+      "terms": {
+        "leading whitespace": "espaço no início",
+        "trailing whitespace": "espaço no fim",
+        "normalize": "normalizar"
+      },
+      "review": "Explique em que situação strip() é suficiente e em que situação replace() seria uma escolha arriscada.",
+      "references": [
+        {
+          "label": "Python · métodos str.strip, str.replace e str.upper",
+          "url": "https://docs.python.org/pt-br/3/builtins/stdtypes.html#text-sequence-type-str"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a03-limpar-bordas",
+          "skill": "Remover espaço de borda",
+          "type": "fill",
+          "prompt": "Complete com o método que preserva o espaço de Rio Verde.",
+          "hint": "A limpeza é só nas bordas, não dentro da frase.",
+          "explanation": "strip() devolve Rio Verde sem os espaços iniciais e finais.",
+          "code": "nome = \"  Rio Verde  \".___()\nprint(nome)",
+          "answer": "strip",
+          "expectedOutput": "Rio Verde"
+        },
+        {
+          "id": "a03-replace-consequencia",
+          "skill": "Rastrear uma transformação",
+          "type": "output",
+          "prompt": "Qual texto será exibido pelo código?",
+          "hint": "replace() aplica a substituição a todas as ocorrências por padrão.",
+          "explanation": "O espaço interno é removido. Isso não serve se o nome precisa ser preservado.",
+          "code": "cidade = \"Rio Verde\"\nprint(cidade.replace(\" \", \"\"))",
+          "answer": "RioVerde"
+        },
+        {
+          "id": "a03-regras-por-campo",
+          "skill": "Normalizar três campos com regras diferentes",
+          "type": "fields",
+          "prompt": "Limpe as bordas em todos os campos. Coloque somente o status em maiúsculas. Preserve grafia interna e zeros.",
+          "hint": "Use strip() em todos. Só status recebe upper().",
+          "explanation": "Os espaços externos saem com strip(). Aplicar upper() ao status padroniza a etiqueta. Manter o nome e o centro como texto preserva os espaços internos e os zeros que a origem forneceu.",
+          "exhibit": {
+            "caption": "Aspas mostram o texto bruto",
+            "columns": [
+              "Campo",
+              "Valor bruto"
+            ],
+            "rows": [
+              [
+                "Centro",
+                "\" 0010 \""
+              ],
+              [
+                "Unidade",
+                "\" Rio Verde \""
+              ],
+              [
+                "Status",
+                "\" aberto \""
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "centro",
+              "label": "Centro limpo",
+              "answers": [
+                "0010"
+              ],
+              "feedback": "Os zeros fazem parte da chave.",
+              "retry": "Remova só os espaços de borda. Não converta em inteiro.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "unidade",
+              "label": "Unidade limpa",
+              "answers": [
+                "Rio Verde"
+              ],
+              "feedback": "O espaço interno foi preservado.",
+              "retry": "Não use replace() para remover o espaço entre as palavras.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "status",
+              "label": "Status normalizado",
+              "answers": [
+                "ABERTO"
+              ],
+              "feedback": "A regra do status pede maiúsculas.",
+              "retry": "Além de tirar espaços nas bordas, transforme todas as letras em maiúsculas.",
+              "numeric": false,
+              "ignoreCase": false
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "strings-parse-e-saida",
+      "version": 1,
+      "title": "Separe campos e monte uma saída",
+      "minutes": 23,
+      "device": "universal",
+      "prerequisites": [
+        "strings-e-limpeza"
+      ],
+      "objective": "Separar uma linha de formato simples, montar uma mensagem com f-string e verificar um campo que não veio.",
+      "recall": "O texto “000042 | RJ01 | aberto” contém três campos. Que separador identifica as posições?",
+      "sections": [
+        {
+          "heading": "Separe pelo delimitador explícito",
+          "body": "linha.split(\"|\") quebra a string em torno do caractere |. Em \"000042 | | aberto\", o segundo campo vira um texto que contém espaços e fica vazio após strip(). Separe antes de limpar cada parte. O exercício usa um formato simples com três campos e sem delimitadores embutidos. Para um CSV que usa aspas, o módulo csv é a opção apropriada."
+        },
+        {
+          "heading": "Monte mensagens que permitam conferir os campos",
+          "body": "Uma f-string começa com f antes das aspas. As expressões entre chaves são avaliadas e colocadas no texto. Um relatório de teste com o nome de cada campo deixa mais visível uma chave ausente. Ao juntar uma sequência de textos, \" | \".join(partes) usa o separador apenas entre os elementos."
+        },
+        {
+          "heading": "Separe a saída final de um diagnóstico",
+          "body": "As mensagens \"Centro:\" e \"Centro ausente: True\" respondem perguntas diferentes. Uma mostra o valor; outra mostra se ficou vazio. A fase seguinte do currículo usa if para decidir se o registro deve prosseguir. Neste módulo, registre a condição de forma explícita e compare a previsão com a saída."
+        },
+        {
+          "heading": "Cheque o contrato antes de usar índices",
+          "body": "Uma linha sem o segundo separador pode produzir somente dois campos. Nesse caso, partes[2] pode falhar. Use len(partes) para investigar a estrutura. O laboratório tem três campos mesmo quando um deles está vazio. Teste a quantidade de separadores quando adaptar para outra origem."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "linha = \" 000042 | RJ01 | aberto \"\npartes = linha.split(\"|\")\npedido = partes[0].strip()\ncentro = partes[1].strip()\nstatus = partes[2].strip().upper()\nprint(f\"{pedido} | {centro} | {status}\")\nprint(\"Centro ausente:\", centro == \"\")",
+        "output": "000042 | RJ01 | ABERTO\nCentro ausente: False"
+      },
+      "terms": {
+        "delimiter": "delimitador",
+        "formatted string": "string formatada",
+        "field count": "quantidade de campos"
+      },
+      "review": "Compare as linhas com centro presente e centro vazio. O número de campos muda? Qual diagnóstico deveria mudar?",
+      "references": [
+        {
+          "label": "Python · operações split e join",
+          "url": "https://docs.python.org/pt-br/3/builtins/stdtypes.html#text-sequence-type-str"
+        },
+        {
+          "label": "Python Tutorial · f-strings",
+          "url": "https://docs.python.org/pt-br/3/tutorial/inputoutput.html#formatted-string-literals"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a03-posicoes-extracao",
+          "skill": "Distinguir campo vazio de campo ausente",
+          "type": "output",
+          "prompt": "Digite quantos campos split(\"|\") produz.",
+          "hint": "Dois separadores delimitam três posições. Uma posição fica vazia.",
+          "explanation": "O elemento do meio é uma string vazia, e os dois vizinhos continuam presentes.",
+          "code": "partes = \"000042||aberto\".split(\"|\")\nprint(len(partes))",
+          "answer": "3"
+        },
+        {
+          "id": "a03-montar-ordem",
+          "skill": "Ordenar a leitura e apresentação",
+          "type": "order",
+          "prompt": "Ordene as instruções para exibir 000042 | ABERTO.",
+          "hint": "Primeiro separe os campos. As duas atribuições são independentes e podem trocar de ordem.",
+          "explanation": "A separação fornece os campos. As atribuições podem trocar de ordem. A saída vem após as duas.",
+          "expectedOutput": "000042 | ABERTO",
+          "alternatives": [
+            [
+              "partes",
+              "pedido",
+              "status",
+              "saida"
+            ]
+          ],
+          "answer": [
+            "partes",
+            "status",
+            "pedido",
+            "saida"
+          ],
+          "items": [
+            {
+              "id": "saida",
+              "text": "print(f\"{pedido} | {status}\")"
+            },
+            {
+              "id": "status",
+              "text": "status = partes[1].strip().upper()"
+            },
+            {
+              "id": "partes",
+              "text": "partes = \"000042 | aberto\".split(\"|\")"
+            },
+            {
+              "id": "pedido",
+              "text": "pedido = partes[0].strip()"
+            }
+          ]
+        },
+        {
+          "id": "a03-linha-vazia",
+          "skill": "Classificar uma linha antes de exportar",
+          "type": "fields",
+          "prompt": "Aplique split(\"|\"), tire os espaços de borda e escreva o diagnóstico da linha.",
+          "hint": "A segunda posição existe, mas contém só espaços.",
+          "explanation": "Separar mantém três posições: pedido 000087, centro vazio e status revisao. O status fica REVISAO, e o centro vazio deve ser sinalizado como True.",
+          "exhibit": {
+            "caption": "Extrato fictício com delimitador |",
+            "columns": [
+              "Linha",
+              "Conteúdo"
+            ],
+            "rows": [
+              [
+                "1",
+                " 000087 |   | revisao "
+              ]
+            ]
+          },
+          "fields": [
+            {
+              "id": "pedido",
+              "label": "Identificador do pedido",
+              "answers": [
+                "000087"
+              ],
+              "feedback": "O pedido continua texto.",
+              "retry": "Preserve os seis caracteres do identificador.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "status",
+              "label": "Status em maiúsculas",
+              "answers": [
+                "REVISAO"
+              ],
+              "feedback": "O status foi normalizado.",
+              "retry": "Converta somente o status para maiúsculas.",
+              "numeric": false,
+              "ignoreCase": false
+            },
+            {
+              "id": "ausente",
+              "label": "Centro ausente? Escreva True ou False",
+              "answers": [
+                "True"
+              ],
+              "feedback": "Após strip(), o campo fica vazio.",
+              "retry": "O separador preserva a posição, mas não preenche seu conteúdo.",
+              "numeric": false,
+              "ignoreCase": true
+            }
+          ]
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    }
+  ],
+  "projects": [
+    {
+      "id": "triagem-textos-python",
+      "title": "Triagem de textos de uma exportação",
+      "summary": "Transforme uma linha delimitada em campos limpos e confira se o centro veio vazio.",
+      "device": "desktop_recommended",
+      "minutes": 30,
+      "prerequisites": [
+        "strings-parse-e-saida"
+      ],
+      "environment": "O arquivo inicial roda com Python 3. Os testes usam strings locais, com três campos e sem delimitadores dentro deles.",
+      "files": [
+        {
+          "path": "projects/a03/classificar_linha.py",
+          "label": "Baixar arquivo Python inicial"
+        }
+      ],
+      "steps": [
+        "Copie a linha de entrada sem corrigir os espaços manualmente. Separe pedido, centro e status com split(\"|\").",
+        "Use strip() nos campos e upper() somente no status. Mantenha pedido e centro como texto.",
+        "Exiba a linha limpa e indique se o centro ficou vazio. Use os dois casos de referência para prever e conferir a saída.",
+        "Experimente uma linha com somente dois campos. Registre a diferença entre um campo vazio numa posição existente e uma posição que não veio."
+      ],
+      "reference": {
+        "language": "Python",
+        "code": "linha = \" 000042 | RJ01 | aberto \"\npartes = linha.split(\"|\")\npedido = partes[0].strip()\ncentro = partes[1].strip()\nstatus = partes[2].strip().upper()\nprint(f\"{pedido} | {centro} | {status}\")\nprint(\"Centro ausente:\", centro == \"\")",
+        "output": "000042 | RJ01 | ABERTO\nCentro ausente: False"
+      },
+      "cases": [
+        {
+          "label": "Linha completa",
+          "inputs": {
+            "linha": " 000042 | RJ01 | aberto "
+          },
+          "output": "000042 | RJ01 | ABERTO\nCentro ausente: False"
+        },
+        {
+          "label": "Centro vazio",
+          "inputs": {
+            "linha": " 000087 |   | revisao "
+          },
+          "output": "000087 |  | REVISAO\nCentro ausente: True"
+        },
+        {
+          "label": "Linha fora do contrato",
+          "inputs": {
+            "linha": "000087 | revisao"
+          },
+          "output": "IndexError ao acessar o terceiro campo.",
+          "error": "IndexError"
+        }
+      ],
+      "checklist": [
+        "Os zeros do pedido foram preservados.",
+        "O campo vazio manteve sua posição e mudou apenas o diagnóstico.",
+        "A linha com dois campos foi identificada como fora do contrato."
+      ]
+    }
+  ]
+}

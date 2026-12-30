@@ -6,6 +6,7 @@ on:
     paths:
       - 'web/**'
       - 'tools/validate_web.py'
+      - 'tools/validate_web_study.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -22,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validar conteúdo e exemplos
-        run: python3 tools/validate_web.py
+        run: |
+          python3 tools/validate_web.py
+          node --test tools/validate_web_study.mjs
       - name: Empacotar somente o site de estudo
         uses: actions/upload-pages-artifact@v3
         with:
