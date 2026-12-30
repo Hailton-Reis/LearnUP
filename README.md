@@ -1,5 +1,22 @@
 # LearnUp
 
+## Plataforma web
+
+A branch **web/mvp** segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). A primeira entrega inclui o módulo A01 de Python (três aulas, nove exercícios e o miniprojeto de conferência de pedidos). VBA e SAP aparecem no catálogo como trilhas planejadas. A execução dos exemplos e do projeto é feita pelo estudante num Python local. As questões interativas usam avaliação estática no navegador.
+
+Execute na raiz do repositório:
+
+    python3 -m http.server 3000 --directory web
+    python3 tools/validate_web.py
+
+Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisitos, questões e saídas de referência dos exemplos. Os arquivos em `web/data/` guardam o currículo, as lições e os exercícios. `web/assets/js/` contém a interface e a persistência. `web/projects/` contém os arquivos iniciais para baixar.
+
+O progresso e o tema são locais à origem e ao navegador. Em **Progresso**, exporte um JSON para trocar de dispositivo ou fazer backup. A importação oferece mesclar ou substituir após validar o arquivo. Downloads e referências são servidos com caminhos compatíveis com Pages.
+
+Para publicação estática, a raiz do artefato deve conter o conteúdo de `web/`, com `index.html` no topo. As rotas usam hash e os recursos do site usam caminhos relativos. Confirme o plano e a visibilidade no GitHub Pages antes de habilitar a publicação.
+
+## Aplicativo Android anterior
+
 Aplicativo Android de estudo pessoal, com uma trilha inicial de automação de rotinas de trabalho. Inclui cinco módulos que vão de fórmulas do Excel a relatórios SAP e dados de API para Power BI.
 
 ## Compilar

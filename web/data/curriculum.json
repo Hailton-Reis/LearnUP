@@ -1,0 +1,427 @@
+{
+  "tracks": [
+    {
+      "id": "python",
+      "title": "Python e lógica",
+      "description": "Da primeira linha de código a rotinas que conferem dados de trabalho.",
+      "icon": "code",
+      "status": "publicado",
+      "modules": [
+        {
+          "id": "a01",
+          "title": "Primeiros passos em Python",
+          "description": "Descreva um algoritmo, leia a saída de um programa e monte um conferidor simples de pedidos.",
+          "lessons": [
+            "entrada-regra-saida",
+            "primeiro-programa",
+            "rastreio-e-erros"
+          ],
+          "project": "conferencia-de-pedidos"
+        }
+      ]
+    },
+    {
+      "id": "vba",
+      "title": "VBA e Excel",
+      "description": "Aprenda a escrever macros, trabalhar com intervalos e validar planilhas de ponta a ponta.",
+      "icon": "table",
+      "status": "planejado",
+      "modules": []
+    },
+    {
+      "id": "sap",
+      "title": "SAP e automação",
+      "description": "Estude extração, conciliação e GUI Scripting com dados fictícios e ambientes autorizados.",
+      "icon": "layers",
+      "status": "planejado",
+      "modules": []
+    }
+  ],
+  "lessons": [
+    {
+      "id": "entrada-regra-saida",
+      "version": 1,
+      "title": "Entrada, regra e saída",
+      "minutes": 10,
+      "device": "universal",
+      "prerequisites": [],
+      "objective": "Identificar a entrada, a regra e a saída de um programa que calcula o total de um pedido.",
+      "recall": "Em um pedido de 3 unidades a R$ 12 cada, quais números você precisa saber antes de calcular o total?",
+      "sections": [
+        {
+          "heading": "Transforme a tarefa em passos",
+          "body": "Um algoritmo descreve passos que podem ser seguidos e conferidos. Comece pelo resultado desejado. Para conferir o total de um pedido, você recebe a quantidade e o preço unitário, multiplica os dois e apresenta o valor obtido. Esses são a entrada, o processamento e a saída."
+        },
+        {
+          "heading": "Identifique de onde vêm os dados",
+          "body": "No exemplo, a entrada é fixa no próprio código. Em um programa maior, ela pode vir de uma planilha ou de um formulário. A saída também pode ir para um arquivo. Aqui, print() mostra o resultado na tela, onde conseguimos comparar com a conta manual."
+        },
+        {
+          "heading": "Faça uma previsão antes de rodar",
+          "body": "O sinal = atribui um valor ao nome à esquerda. O asterisco faz a multiplicação. Siga as linhas na ordem e confira se a saída é a que você previa. Se mudar só a quantidade para 4, a mesma regra deve produzir 48."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "quantidade = 3\npreco_unitario = 12\ntotal = quantidade * preco_unitario\nprint(total)",
+        "output": "36"
+      },
+      "terms": {
+        "input": "entrada",
+        "processing": "processamento",
+        "output": "saída"
+      },
+      "review": "Explique de memória o que mudaria no programa para conferir outro pedido. Aponte quais valores são entrada e qual linha mantém a regra.",
+      "references": [
+        {
+          "label": "Python Tutorial · números e operações",
+          "url": "https://docs.python.org/pt-br/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "label": "Python · função print",
+          "url": "https://docs.python.org/pt-br/3/builtins/functions.html#print"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a01-modelo",
+          "skill": "Decompor um problema",
+          "type": "choice",
+          "prompt": "Um pedido fictício tem 4 unidades a R$ 12. A regra multiplica quantidade por preço. Qual é a saída esperada?",
+          "options": [
+            {
+              "id": "entrada",
+              "text": "4 e 12",
+              "feedback": "4 e 12 são as duas entradas. A saída precisa ser calculada."
+            },
+            {
+              "id": "total",
+              "text": "48",
+              "feedback": "4 × 12 produz 48. Esse é o valor gerado pela regra."
+            },
+            {
+              "id": "regra",
+              "text": "Multiplicar quantidade por preço",
+              "feedback": "Essa é a regra que transforma as entradas. A saída é o resultado dessa operação."
+            }
+          ],
+          "answer": "total",
+          "hint": "A entrada vem do pedido. A saída só aparece após aplicar a regra.",
+          "explanation": "A quantidade e o preço são entradas. A multiplicação é o processamento. O valor 48 é a saída."
+        },
+        {
+          "id": "a01-ordem",
+          "skill": "Ordenar passos",
+          "type": "order",
+          "prompt": "Organize as linhas para calcular e exibir um total de 28.",
+          "items": [
+            {
+              "id": "mostrar",
+              "text": "print(total)"
+            },
+            {
+              "id": "calcular",
+              "text": "total = quantidade * 7"
+            },
+            {
+              "id": "quantidade",
+              "text": "quantidade = 4"
+            }
+          ],
+          "answer": [
+            "quantidade",
+            "calcular",
+            "mostrar"
+          ],
+          "hint": "Um nome precisa receber um valor antes de ser usado em outra linha.",
+          "explanation": "O programa define a quantidade, calcula o total com ela e então mostra o resultado.",
+          "expectedOutput": "28"
+        },
+        {
+          "id": "a01-transferencia",
+          "skill": "Prever a saída",
+          "type": "output",
+          "prompt": "Que número aparece ao conferir um pedido sem itens?",
+          "code": "quantidade = 0\npreco_unitario = 8\nprint(quantidade * preco_unitario)",
+          "answer": "0",
+          "hint": "A regra depende dos dois valores. Calcule a multiplicação antes de responder.",
+          "explanation": "Zero unidades multiplicadas por 8 dão zero. Esse caso ajuda a conferir como o algoritmo reage a uma quantidade de zero itens."
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "primeiro-programa",
+      "version": 1,
+      "title": "Seu primeiro programa",
+      "minutes": 12,
+      "device": "universal",
+      "prerequisites": [
+        "entrada-regra-saida"
+      ],
+      "objective": "Ler um arquivo .py, distinguir comentários de instruções e montar uma mensagem com print().",
+      "recall": "Qual linha do exemplo anterior transforma a entrada em saída? Qual mostra a saída na tela?",
+      "sections": [
+        {
+          "heading": "Editor, terminal e interpretador",
+          "body": "O editor salva o código em um arquivo de texto com extensão .py. O terminal recebe o comando e mostra a saída. O interpretador Python executa as instruções. Para experimentar, salve o exemplo da aula como pedido.py e abra o terminal na pasta do arquivo.",
+          "commands": [
+            {
+              "label": "Terminal · Windows",
+              "text": "py --version\npy pedido.py"
+            },
+            {
+              "label": "Terminal · Fedora",
+              "text": "python3 --version\npython3 pedido.py"
+            }
+          ],
+          "note": "Se o comando de versão falhar, confira a instalação do Python antes de alterar o arquivo. Se o arquivo não for encontrado, confira o nome e a pasta atual."
+        },
+        {
+          "heading": "Use comentários para explicar a intenção",
+          "body": "Fora de uma string, # começa um comentário que vai até o fim da linha. O interpretador ignora esse trecho. Um comentário como “identificador veio do relatório de origem” informa algo que o nome por si só não conta."
+        },
+        {
+          "heading": "Exiba texto e valores",
+          "body": "Aspas delimitam um texto, chamado string. Sem aspas, pedido indica o nome criado na primeira linha. Com aspas, 'pedido' indica o texto literal. Ao passar dois valores separados por vírgula ao print(), o Python coloca um espaço entre eles por padrão. Guarde códigos como '000123' em texto para preservar os zeros."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "# Identificador veio do relatório de origem\npedido = '000123'\nprint('Pedido:', pedido)",
+        "output": "Pedido: 000123"
+      },
+      "terms": {
+        "string": "texto",
+        "comment": "comentário",
+        "interpreter": "interpretador"
+      },
+      "review": "Explique por que print('pedido') e print(pedido) mostram coisas diferentes. Se puder rodar localmente, confira a previsão com um código de pedido fictício novo.",
+      "references": [
+        {
+          "label": "Python Tutorial · uso do interpretador",
+          "url": "https://docs.python.org/pt-br/3/tutorial/interpreter.html"
+        },
+        {
+          "label": "Python Tutorial · textos",
+          "url": "https://docs.python.org/pt-br/3/tutorial/introduction.html#text"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a01-comentario",
+          "skill": "Distinguir instrução de comentário",
+          "type": "choice",
+          "prompt": "Qual linha documenta a origem do pedido sem imprimir nada?",
+          "options": [
+            {
+              "id": "imprime",
+              "text": "print('Origem: lote A')",
+              "feedback": "Essa instrução escreve uma mensagem na tela."
+            },
+            {
+              "id": "comenta",
+              "text": "# Origem: lote A",
+              "feedback": "Fora de aspas, # faz o restante da linha ser tratado como comentário."
+            },
+            {
+              "id": "atribui",
+              "text": "origem = 'lote A'",
+              "feedback": "A atribuição fica em silêncio, mas altera o estado do programa ao guardar um valor."
+            }
+          ],
+          "answer": "comenta",
+          "hint": "Procure a linha que o interpretador ignora.",
+          "explanation": "O comentário explica a origem ao leitor sem executar uma operação."
+        },
+        {
+          "id": "a01-print",
+          "skill": "Usar um valor guardado",
+          "type": "fill",
+          "prompt": "Substitua a lacuna por um nome para mostrar a saída Pedido: 000087.",
+          "code": "pedido = '000087'\nprint('Pedido:', ___)",
+          "answer": "pedido",
+          "hint": "Reaproveite o nome da primeira linha, sem aspas.",
+          "explanation": "Sem aspas, pedido acessa o valor '000087'. Entre aspas, apareceria a palavra pedido.",
+          "expectedOutput": "Pedido: 000087"
+        },
+        {
+          "id": "a01-texto",
+          "skill": "Prever a saída",
+          "type": "output",
+          "prompt": "Escreva a linha exata exibida por este programa.",
+          "code": "pedido = '000087'\nprint('pedido', pedido)",
+          "answer": "pedido 000087",
+          "hint": "O primeiro valor é texto literal. O segundo vem do nome definido acima.",
+          "explanation": "O Python imprime o texto pedido, um espaço e o identificador 000087."
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30"
+    },
+    {
+      "id": "rastreio-e-erros",
+      "version": 1,
+      "title": "Rastreie valores e corrija erros",
+      "minutes": 14,
+      "device": "universal",
+      "prerequisites": [
+        "primeiro-programa"
+      ],
+      "objective": "Rastrear o valor de um nome após cada linha e interpretar mensagens simples de erro.",
+      "recall": "Se você guardar '000123' no nome pedido, o que print(pedido) exibe? E print('pedido')?",
+      "sections": [
+        {
+          "heading": "Rastreie a execução linha a linha",
+          "body": "Leia o lado direito de uma atribuição antes de atualizar o nome à esquerda. Em total = total + 12, o Python lê o valor atual de total, soma 12 e guarda o resultado sob o mesmo nome. A execução do exemplo começa com 36 e termina com 48."
+        },
+        {
+          "heading": "Leia a última linha do erro",
+          "body": "O Python aponta a região do problema e mostra o tipo de erro. Se faltar fechar um parêntese, pode aparecer SyntaxError antes da execução. Se uma linha usar totl quando apenas total foi definido, essa linha encontra um NameError. Comece conferindo a mensagem e a linha indicada."
+        },
+        {
+          "heading": "Compare também a saída, mesmo sem erro",
+          "body": "Um programa pode executar e ainda produzir um valor incorreto. Use uma conferência independente: entrada 36 e acréscimo 12 devem dar 48. Repita com outros dados, incluindo um acréscimo zero, e anote o que esperava antes de rodar."
+        }
+      ],
+      "example": {
+        "language": "Python",
+        "code": "total = 36\nprint(total)\ntotal = total + 12\nprint(total)",
+        "output": "36\n48"
+      },
+      "terms": {
+        "traceback": "rastreamento do erro",
+        "NameError": "erro de resolução de nome",
+        "SyntaxError": "erro de sintaxe"
+      },
+      "review": "Ao ver uma saída errada sem mensagem de erro, quais dois valores intermediários você exibiria para localizar a linha em que o cálculo divergiu?",
+      "references": [
+        {
+          "label": "Python Tutorial · erros e exceções",
+          "url": "https://docs.python.org/pt-br/3/tutorial/errors.html"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "a01-rastrear",
+          "skill": "Rastrear atribuições",
+          "type": "output",
+          "prompt": "Que valor aparece após as duas atualizações?",
+          "code": "total = 30\ntotal = total + 8\ntotal = total - 3\nprint(total)",
+          "answer": "35",
+          "hint": "Anote o total depois de cada linha. Subtraia 3 do valor já atualizado.",
+          "explanation": "O total passa de 30 para 38 e depois para 35."
+        },
+        {
+          "id": "a01-corrigir",
+          "skill": "Corrigir um nome",
+          "type": "fill",
+          "prompt": "Corrija a última linha preenchendo o nome do valor calculado.",
+          "code": "subtotal = 2 * 15\nprint(___)",
+          "answer": "subtotal",
+          "hint": "Use exatamente o nome à esquerda do = na primeira linha.",
+          "explanation": "subtotal foi definido como 30. Um nome diferente e ainda não definido causaria NameError.",
+          "expectedOutput": "30"
+        },
+        {
+          "id": "a01-falha",
+          "skill": "Interpretar uma mensagem de erro",
+          "type": "choice",
+          "prompt": "O programa abaixo gera NameError. Qual é a correção mais direta?",
+          "code": "total = 48\nprint(totl)",
+          "options": [
+            {
+              "id": "troca",
+              "text": "Trocar totl por total.",
+              "feedback": "total é o nome definido antes de print()."
+            },
+            {
+              "id": "comentario",
+              "text": "Adicionar um comentário acima.",
+              "feedback": "Um comentário ajuda o leitor, mas não corrige o nome da variável."
+            },
+            {
+              "id": "aspas",
+              "text": "Colocar totl entre aspas.",
+              "feedback": "As aspas evitariam a busca pelo nome, mas mostrariam texto em vez do total calculado."
+            }
+          ],
+          "answer": "troca",
+          "hint": "Compare o nome do print() com o da atribuição.",
+          "explanation": "A saída desejada é o valor guardado em total. Escrever o mesmo nome resolve o erro e preserva o comportamento esperado."
+        }
+      ],
+      "level": "iniciante",
+      "reviewedOn": "2026-12-30",
+      "trace": [
+        {
+          "instruction": "total = 36",
+          "value": "36",
+          "output": "—"
+        },
+        {
+          "instruction": "print(total)",
+          "value": "36",
+          "output": "36"
+        },
+        {
+          "instruction": "total = total + 12",
+          "value": "48",
+          "output": "—"
+        },
+        {
+          "instruction": "print(total)",
+          "value": "48",
+          "output": "48"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "conferencia-de-pedidos",
+      "title": "Conferidor de pedidos",
+      "summary": "Escreva um programa curto que apresenta o código e o total de um pedido fictício; depois confira dois casos.",
+      "device": "desktop_recommended",
+      "minutes": 22,
+      "prerequisites": [
+        "rastreio-e-erros"
+      ],
+      "starter": "projects/conferir_pedido.py",
+      "steps": [
+        "Antes de executar, calcule o resultado manualmente. O pedido inicial é 000123, com 3 unidades a R$ 12.",
+        "Abra o arquivo inicial em um editor. Calcule total a partir de quantidade e preco_unitario.",
+        "Mostre o código do pedido e o total em duas linhas. Use as saídas de referência para conferir rótulos, zeros à esquerda e valores.",
+        "Depois de validar o primeiro caso, troque o pedido para 000087, use quantidade 0 e mantenha o preço unitário em 12. Rode de novo."
+      ],
+      "reference": {
+        "language": "Python",
+        "code": "pedido = '000123'\nquantidade = 3\npreco_unitario = 12\ntotal = quantidade * preco_unitario\nprint('Pedido:', pedido)\nprint('Total (R$):', total)"
+      },
+      "checklist": [
+        "Os dois identificadores mantêm os zeros à esquerda.",
+        "O total é resultado da multiplicação, sem escrever 36 ou 0 diretamente como saída.",
+        "Os dois arquivos de teste, ou as duas execuções salvas, mostram os totais esperados."
+      ],
+      "cases": [
+        {
+          "label": "Caso 1 · pedido com itens",
+          "inputs": {
+            "pedido": "000123",
+            "quantidade": 3
+          },
+          "output": "Pedido: 000123\nTotal (R$): 36"
+        },
+        {
+          "label": "Caso 2 · quantidade zero",
+          "inputs": {
+            "pedido": "000087",
+            "quantidade": 0
+          },
+          "output": "Pedido: 000087\nTotal (R$): 0"
+        }
+      ]
+    }
+  ]
+}
