@@ -2,7 +2,7 @@ name: Publicar LearnUP no GitHub Pages
 
 on:
   push:
-    branches: [web/mvp]
+    branches: [main]
     paths:
       - 'web/**'
       - 'tools/validate_web.py'
@@ -30,7 +30,7 @@ jobs:
 
   deploy:
     needs: study-site
-    if: github.ref == 'refs/heads/web/mvp'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -2,7 +2,7 @@
 
 ## Plataforma web
 
-A branch **web/mvp** segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). O catálogo tem quatro módulos, 12 aulas, 36 exercícios e quatro laboratórios.
+A plataforma web segue o [PRD Mestre do LearnUP](https://drive.google.com/file/d/1MDdBBYKSV_2GV7ERMN72Vjr-NqDGdRr9/view). O catálogo tem quatro módulos, 12 aulas, 36 exercícios e quatro laboratórios.
 
 - **Python A01 e A02.** Primeiros passos, tipos, conversões e conferência de totais e limites.
 - **VBA B01.** Ambiente de macros, módulos, declarações e referência explícita à planilha. O laboratório usa um .xlsx sem macros como base para uma cópia .xlsm. A execução real deve ser feita no Excel desktop autorizado.
@@ -19,7 +19,7 @@ Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisit
 
 O progresso e o tema são locais à origem e ao navegador. Em **Progresso**, exporte um JSON para trocar de dispositivo ou fazer backup. A importação oferece mesclar ou substituir após validar o arquivo. Downloads e referências são servidos com caminhos compatíveis com Pages.
 
-O workflow [Publicar LearnUP no GitHub Pages](.github/workflows/pages.yml) valida o currículo e envia somente `web/`. No repositório **Hailton-Reis/LearnUP**, use **Settings → Pages → Build and deployment → GitHub Actions**. O plano da conta precisa oferecer Pages para repositórios privados. O site de estudo é público, enquanto a visibilidade do repositório permanece privada. Se houver uma regra de branches no ambiente `github-pages`, autorize `web/mvp`. O link publicado aparece em **Settings → Pages** e na execução do workflow.
+O workflow [Publicar LearnUP no GitHub Pages](.github/workflows/pages.yml) valida o currículo e envia somente `web/`. No repositório **Hailton-Reis/LearnUP**, use **Settings → Pages → Build and deployment → GitHub Actions**. O plano da conta precisa oferecer Pages para repositórios privados. O repositório é público para usar o GitHub Pages gratuito. O workflow publica a partir da `main`, respeitando a regra de proteção do ambiente `github-pages`. O link publicado aparece em **Settings → Pages** e na execução do workflow.
 
 ## Aplicativo Android anterior
 
