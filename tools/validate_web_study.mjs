@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { deepEqual, equal } from "node:assert/strict";
 import { test } from "node:test";
 const source = readFileSync(new URL("../web/assets/js/study.js", import.meta.url));
-const { emptyState, grade, gradeFields, lessonSteps, mergeStates, rememberLessonStep, resumeLessonStep, validateState } = await import("data:text/javascript;base64," + source.toString("base64"));
+const { emptyState, grade, gradeFields, lessonSteps, mergeStates, quickPracticeQueue, rememberLessonStep, resumeLessonStep, studyPlan, validatePracticeRun, validateState } = await import("data:text/javascript;base64," + source.toString("base64"));
 
 const read = file => JSON.parse(readFileSync(new URL("../web/data/" + file, import.meta.url), "utf8"));
-const modules = read("curriculum.json").tracks.flatMap(track => track.modules).map(module => read(module.source));
-const catalog = { lessons: modules.flatMap(module => module.lessons), projects: modules.flatMap(module => module.projects) };
+const { tracks } = read("curriculum.json");
+const modules = tracks.flatMap(track => track.modules).map(module => read(module.source));
+const catalog = { tracks, lessons: modules.flatMap(module => module.lessons), projects: modules.flatMap(module => module.projects) };
 const exercises = new Map(catalog.lessons.flatMap(lesson => lesson.exercises.map(exercise => [exercise.id, exercise])));
 
 test("uma análise mantém zeros da chave e identifica etapas corretas separadamente", () => {
@@ -61,4 +62,28 @@ test("as sequências guiadas cobrem cada conceito e desafio do catálogo", () =>
     deepEqual(steps.filter(step => step.type === "challenge").map(step => step.value.id).sort(),
       lesson.exercises.map(exercise => exercise.id).sort());
   }
+});
+
+test("o início usa a trilha selecionada e oferece o projeto do módulo concluído", () => {
+  const python = studyPlan(catalog, emptyState());
+  equal(python.lesson.id, "entrada-regra-saida");
+  const finished = { ...emptyState(), completed: python.lessons.map(lesson => lesson.id) };
+  equal(studyPlan(catalog, finished, "python").project.id, "conferencia-de-pedidos");
+  equal(studyPlan(catalog, finished, "sap").lesson.id, "sap-erp-e-processos");
+});
+
+test("a prática curta prioriza erros e conserva uma fila sem duplicatas", () => {
+  const state = { ...emptyState(), attempts: [
+    { exercise: "c02-fila-triagem", correct: false, at: 400 },
+    { exercise: "a01-modelo", correct: false, at: 500 },
+    { exercise: "a01-ordem", correct: false, at: 600 },
+    { exercise: "a01-ordem", correct: true, at: 700 },
+  ] };
+  const queue = quickPracticeQueue(catalog, state, "python");
+  deepEqual(queue.slice(0, 2), ["c02-fila-triagem", "a01-modelo"]);
+  equal(queue.length, 3);
+  equal(new Set(queue).size, 3);
+  const midway = { queue, index: 1, results: { [queue[0]]: false } };
+  deepEqual(validatePracticeRun(midway, catalog), midway);
+  equal(validatePracticeRun({ ...midway, index: 2 }, catalog), null);
 });

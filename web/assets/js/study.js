@@ -164,3 +164,42 @@ export function latestAttempts(state) {
   }
   return latest;
 }
+
+export function studyPlan(catalog, state, requestedTrack) {
+  const published = catalog.tracks.filter(track => track.status === "publicado");
+  const previousTrack = published.find(track => track.modules.some(module => module.lessons.includes(state.lastLesson)));
+  const track = published.find(item => item.id === requestedTrack) ?? previousTrack ?? published[0];
+  const open = track.modules.find(module => module.lessons.includes(state.lastLesson) && !state.completed.includes(state.lastLesson));
+  const remaining = track.modules.find(module => module.lessons.some(id => !state.completed.includes(id)) ||
+    (module.project && !state.projects.includes(module.project)));
+  const module = open ?? remaining ?? track.modules.at(-1);
+  const lessons = module.lessons.map(id => catalog.lessons.find(lesson => lesson.id === id));
+  const lesson = lessons.find(item => item.id === state.lastLesson && !state.completed.includes(item.id)) ??
+    lessons.find(item => !state.completed.includes(item.id));
+  const project = !lesson && catalog.projects.find(item => item.id === module.project && !state.projects.includes(item.id));
+  return { track, module, lessons, lesson, project };
+}
+
+export function quickPracticeQueue(catalog, state, trackId, limit = 3) {
+  const { track, lessons, lesson } = studyPlan(catalog, state, trackId);
+  const knownIds = new Set(catalog.lessons.flatMap(item => item.exercises.map(exercise => exercise.id)));
+  const latest = latestAttempts(state);
+  const review = [...latest.values()].filter(attempt => !attempt.correct && knownIds.has(attempt.exercise))
+    .sort((first, second) => first.at - second.at).map(attempt => attempt.exercise);
+  const completed = catalog.lessons.filter(item => track.modules.some(module => module.lessons.includes(item.id)) &&
+    (state.completed.includes(item.id) || item.id === state.lastLesson));
+  const suggested = [lesson, ...completed, ...lessons].filter(Boolean).flatMap(item => item.exercises.map(exercise => exercise.id));
+  return [...new Set([...review, ...suggested])].slice(0, limit);
+}
+
+export function validatePracticeRun(run, catalog) {
+  const known = new Set(catalog.lessons.flatMap(lesson => lesson.exercises.map(exercise => exercise.id)));
+  if (!run || !Array.isArray(run.queue) || !run.queue.length || run.queue.length > 3 ||
+      new Set(run.queue).size !== run.queue.length || !run.queue.every(id => known.has(id)) ||
+      !Number.isInteger(run.index) || run.index < 0 || run.index > run.queue.length ||
+      !run.results || typeof run.results !== "object" || Array.isArray(run.results)) return null;
+  const results = Object.entries(run.results);
+  if (results.some(([id, correct]) => !run.queue.includes(id) || typeof correct !== "boolean") ||
+      !run.queue.slice(0, run.index).every(id => Object.hasOwn(run.results, id))) return null;
+  return { queue: [...run.queue], index: run.index, results: Object.fromEntries(results) };
+}

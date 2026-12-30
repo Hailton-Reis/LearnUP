@@ -24,6 +24,16 @@ O progresso e o tema são locais à origem e ao navegador. Em **Progresso**, exp
 
 O workflow [Publicar LearnUP no GitHub Pages](.github/workflows/pages.yml) valida o currículo e envia somente `web/`. No repositório **Hailton-Reis/LearnUP**, use **Settings → Pages → Build and deployment → GitHub Actions**. O plano da conta precisa oferecer Pages para repositórios privados. O repositório é público para usar o GitHub Pages gratuito. O workflow publica a partir da `main`, respeitando a regra de proteção do ambiente `github-pages`. O link publicado aparece em **Settings → Pages** e na execução do workflow.
 
+### Referências de experiência no GitHub
+
+- [freeCodeCamp · currículo](https://github.com/freeCodeCamp/freeCodeCamp/tree/main/curriculum). Aquecimento, aula, prática e revisão são partes editáveis do currículo. No LearnUP, o acesso às próximas atividades sai da tela Hoje e usa o mesmo índice de lições.
+- [Exercism · trilha Python](https://github.com/exercism/python). Exercícios de conceito e prática têm finalidades distintas. Um [exercício com arquivo de teste](https://github.com/exercism/python/tree/main/exercises/practice/hello-world) exemplifica o contrato para futuros desafios de código livre.
+- [Hedy · níveis e conteúdo](https://github.com/hedyorg/hedy/tree/main/content). O projeto separa os materiais por nível. A referência para o LearnUP é dosar a quantidade de conceitos por atividade e manter o conteúdo fora da interface.
+- [Pyodide · Python no navegador](https://github.com/pyodide/pyodide). Candidato para executar Python no site estático sob demanda. O LearnUP pode combinar essa execução com casos próprios inspirados no formato de testes do Exercism.
+- [ts-fsrs · agendamento](https://github.com/open-spaced-repetition/ts-fsrs). Referência para avaliar quando houver histórico suficiente para revisão espaçada. A prática rápida atual usa a fila de erros e completa a sessão com questões da trilha escolhida.
+
+O conteúdo, a apresentação e os exercícios do LearnUP são próprios. A tela Hoje oferece um atalho para a aula em foco e para uma sessão de até três questões. Se a sessão for interrompida, ela continua na mesma aba; as tentativas já verificadas ficam no progresso do navegador.
+
 ## Aplicativo Android anterior
 
 Aplicativo Android de estudo pessoal, com uma trilha inicial de automação de rotinas de trabalho. Inclui cinco módulos que vão de fórmulas do Excel a relatórios SAP e dados de API para Power BI.

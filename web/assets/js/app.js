@@ -1,11 +1,11 @@
-import { addAttempt, emptyState, grade, gradeFields, latestAttempts, lessonAttempts, lessonSteps, mergeStates, rememberLessonStep, resumeLessonStep, storageKey, validateState } from "./study.js";
+import { addAttempt, emptyState, grade, gradeFields, latestAttempts, lessonAttempts, lessonSteps, mergeStates, quickPracticeQueue, rememberLessonStep, resumeLessonStep, storageKey, studyPlan, validatePracticeRun, validateState } from "./study.js";
 
 const main = document.querySelector("#main");
 const nav = document.querySelector("#navigation");
 const notice = document.querySelector("#notice");
 const themeButton = document.querySelector("#theme-toggle");
 const navigation = [
-  ["", "Início", "home"], ["cursos", "Cursos", "book"], ["praticar", "Praticar", "target"],
+  ["", "Hoje", "home"], ["cursos", "Trilhas", "book"], ["praticar", "Praticar", "target"],
   ["laboratorio", "Laboratório", "code"], ["progresso", "Progresso", "chart"]
 ];
 const icons = {
@@ -22,8 +22,6 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   moon: '<path d="M21 14a9 9 0 1 1-11-11 7 7 0 0 0 11 11Z"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
-  input: '<path d="M3 12h13m-5-5 5 5-5 5m4-13h6v16h-6"/>',
-  output: '<path d="M21 12H8m5-5-5 5 5 5M9 4H3v16h6"/>'
 };
 const deviceLabels = {
   universal: "Celular e PC", desktop_recommended: "PC recomendado",
@@ -36,6 +34,8 @@ const exerciseLabels = {
 let catalog;
 let state = emptyState();
 let localReadFailed = false;
+let practiceRun = null;
+const practiceSessionKey = "learnup:quick-practice:v1";
 const esc = value => String(value).replace(/[&<>"']/g, symbol =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[symbol]);
 const routeTo = (page = "", id = "") => "#/" + page + (id ? "/" + encodeURIComponent(id) : "");
@@ -88,49 +88,93 @@ function section(title, body) {
   return `<section class="section"><div class="section-head"><h2 class="section-title">${esc(title)}</h2></div>${body}</section>`;
 }
 
-function trackCards() {
-  return `<div class="grid">${catalog.tracks.map(track => `<article class="card">
-    <span class="card-symbol">${icon(track.icon)}</span>
-    <h3>${esc(track.title)}</h3><p>${esc(track.description)}</p>
-    ${track.status === "publicado"
-      ? `<p class="meta">${track.modules.length} ${track.modules.length === 1 ? "módulo" : "módulos"} · ${track.modules.flatMap(module => module.lessons).length} aulas</p>
-        ${button(routeTo("cursos", track.id), "Abrir trilha", "button--plain", true)}`
-      : '<span class="badge">Planejado</span>'}
-  </article>`).join("")}</div>`;
+function trackSelector(page, trackId) {
+  return `<nav class="track-switch" aria-label="Escolher trilha">${catalog.tracks
+    .filter(track => track.status === "publicado").map(track => {
+      const label = { python: "Python", vba: "VBA", sap: "SAP" }[track.id] ?? track.title;
+      return `<a href="${routeTo(page, track.id)}"${track.id === trackId ? ' aria-current="page"' : ""}>
+        ${icon(track.icon)}<span>${esc(label)}</span></a>`;
+    }).join("")}</nav>`;
 }
 
-function home() {
-  const track = trackForLesson(state.lastLesson) ?? catalog.tracks[0];
-  const trackLessons = new Set(track.modules.flatMap(module => module.lessons));
-  const next = catalog.lessons.find(lesson => trackLessons.has(lesson.id) && !state.completed.includes(lesson.id));
-  const resume = catalog.lessons.find(lesson => lesson.id === state.lastLesson && !state.completed.includes(lesson.id)) ?? next;
-  const project = [...track.modules].reverse().map(module => catalog.projects.find(item => item.id === module.project))
-    .find(item => !state.projects.includes(item.id));
-  const action = resume
-    ? button(lessonLink(resume), state.lastLesson === resume.id ? "Retomar aula" : "Começar a estudar", "button--hero", true)
-    : project ? button(routeTo("laboratorio", project.id), "Abrir miniprojeto", "button--hero", true)
-      : button(routeTo("cursos"), "Escolher outra trilha", "button--hero", true);
-  const current = resume?.title ?? project?.title ?? "Você concluiu os módulos disponíveis desta trilha";
-  const minutes = resume?.minutes ?? project?.minutes;
-  const savedStep = resume && resumeLessonStep(state, resume);
-  const savedProgress = savedStep && savedStep !== "inicio"
-    ? lessonSteps(resume).findIndex(step => step.id === savedStep) + 1 : 0;
-  return `<section class="hero">
-      <div class="hero-copy">
-        <span class="hero-label">${esc(track.title)}</span>
-        <h1>Aprenda a automatizar.</h1>
-        <p>${esc(current)}${savedProgress ? ` · Etapa ${savedProgress} de ${lessonSteps(resume).length}` :
-          minutes ? ` · ${minutes} min` : ""}</p>
-        ${action}
-      </div>
-      <div class="flow" aria-label="Exemplo de entrada, processamento e saída">
-        <div class="flow-step">${icon("input")}<strong>Entrada</strong><code>3 unidades × R$ 12</code></div>
-        <div class="flow-step">${icon("code")}<strong>Regra</strong><code>quantidade * preço</code></div>
-        <div class="flow-step">${icon("output")}<strong>Saída</strong><code>Total: R$ 36</code></div>
-      </div>
+function practiceButton(trackId, variant = "button--plain") {
+  const resumable = practiceRun && practiceRun.index < practiceRun.queue.length;
+  return `<button type="button" class="button ${variant}" data-start-practice="${esc(trackId)}">
+    ${resumable ? "Retomar prática" : "Praticar agora"} ${icon("arrow")}</button>`;
+}
+
+function pathLessonList(lessons, recommended = null) {
+  return `<ol class="path-lessons">${lessons.map((lesson, index) => {
+    const done = state.completed.includes(lesson.id);
+    const isNext = lesson.id === recommended;
+    const saved = state.lessonPosition[lesson.id];
+    const begun = saved && !done;
+    const detail = done ? "Concluída" : begun ? "Em andamento" : isNext ? "Próxima aula" : lesson.minutes + " min";
+    return `<li><a class="path-lesson${isNext ? " path-current" : ""}" href="${lessonLink(lesson)}">
+      <span class="path-node${done ? " path-done" : ""}" aria-hidden="true">${done ? icon("check") : String(index + 1)}</span>
+      <span class="path-copy"><strong>${esc(lesson.title)}</strong><small>${detail}</small></span>
+      ${icon("arrow")}
+    </a></li>`;
+  }).join("")}</ol>`;
+}
+
+function home(trackId) {
+  const plan = studyPlan(catalog, state, trackId);
+  const { track, module, lessons, lesson, project } = plan;
+  const activeLesson = lesson;
+  const step = activeLesson && resumeLessonStep(state, activeLesson);
+  const stepIndex = step && step !== "inicio" ? lessonSteps(activeLesson).findIndex(item => item.id === step) + 1 : 0;
+  const title = activeLesson?.title ?? project?.title ?? "Trilha concluída";
+  const description = activeLesson?.objective ?? project?.summary ?? "Abra outra trilha ou volte aos exercícios para consolidar.";
+  const action = activeLesson
+    ? button(lessonLink(activeLesson), stepIndex ? "Retomar aula" : "Começar a estudar", "button--hero", true)
+    : project ? button(routeTo("laboratorio", project.id), "Abrir laboratório", "button--hero", true)
+      : button(routeTo("cursos"), "Explorar trilhas", "button--hero", true);
+  const lessonMeta = stepIndex
+    ? `Etapa ${stepIndex} de ${lessonSteps(activeLesson).length}` : activeLesson ? `${activeLesson.minutes} min` :
+      project ? `${project.minutes} min · ${deviceLabels[project.device]}` : "";
+  const reviews = [...latestAttempts(state).values()].filter(attempt => !attempt.correct).length;
+  const practiceLabel = practiceRun && practiceRun.index < practiceRun.queue.length
+    ? `Em andamento · desafio ${practiceRun.index + 1} de ${practiceRun.queue.length}`
+    : reviews ? `${reviews} ${reviews === 1 ? "questão pendente" : "questões pendentes"} de revisão.`
+      : "Três desafios curtos da trilha selecionada.";
+  const backlog = catalog.projects.filter(item => state.pending.includes(item.id));
+  const total = track.modules.flatMap(item => item.lessons).length;
+  const completed = track.modules.flatMap(item => item.lessons).filter(id => state.completed.includes(id)).length;
+  return `<div class="day-screen">
+    <header class="day-header">
+      <div><h1>Hoje</h1><p>${completed} de ${total} aulas concluídas em ${esc(track.title)}.</p></div>
+      ${trackSelector("hoje", track.id)}
+    </header>
+    <div class="day-actions">
+      <section class="next-study" aria-labelledby="next-study-title">
+        <div class="next-study-copy">
+          <span class="next-study-meta">${esc(activeLesson ? lessonContext(activeLesson).module.id.toUpperCase() :
+            module.id.toUpperCase())} · ${esc(track.title)}</span>
+          <h2 id="next-study-title">${esc(title)}</h2>
+          <p>${esc(description)}</p>
+          <div class="next-study-action">${action}${lessonMeta ? `<span>${esc(lessonMeta)}</span>` : ""}</div>
+        </div>
+        <span class="next-study-symbol" aria-hidden="true">${icon(track.icon)}</span>
+      </section>
+      <section class="quick-card">
+        <span class="quick-symbol">${icon("target")}</span>
+        <div><h2>Prática rápida</h2>
+          <p>${esc(practiceLabel)}</p>
+        </div>
+        ${practiceButton(track.id)}
+      </section>
+    </div>
+    <section class="day-path" aria-label="Módulo em foco">
+      <header><div><h2>${esc(module.title)}</h2><p>${lessons.filter(item => state.completed.includes(item.id)).length} de ${lessons.length} aulas concluídas</p></div>
+        <a class="button button--subtle" href="${routeTo("cursos", track.id)}">Ver trilha ${icon("arrow")}</a>
+      </header>
+      ${pathLessonList(lessons, lesson?.id)}
+      ${module.project ? `<a class="module-lab-link" href="${routeTo("laboratorio", module.project)}">${icon("code")}
+        <span>${esc(catalog.projects.find(item => item.id === module.project).title)}</span>${icon("arrow")}</a>` : ""}
     </section>
-    ${section("Trilhas de estudo", trackCards())}
-    ${state.pending.length ? section("Prática pendente", projectCards(catalog.projects.filter(p => state.pending.includes(p.id)))) : ""}`;
+    ${backlog.length ? section("Guardados para o PC", projectCards(backlog)) : ""}
+  </div>`;
 }
 
 function lessonList(lessons, current = null) {
@@ -142,18 +186,31 @@ function lessonList(lessons, current = null) {
 }
 
 function courses(trackId) {
-  const track = catalog.tracks.find(item => item.id === trackId && item.status === "publicado");
-  if (!track) return heading("Cursos", "Explore as trilhas e veja o que já está disponível para estudar.") + trackCards();
-  return heading(track.title, track.description) + track.modules.map(module => {
-    const lessons = module.lessons.map(id => catalog.lessons.find(lesson => lesson.id === id));
-    const project = catalog.projects.find(item => item.id === module.project);
-    return `<section class="module">
-      <div class="meta"><span class="badge">${esc(module.id.toUpperCase())}</span><span>${lessons.length} aulas · 1 miniprojeto</span></div>
-      <h2>${esc(module.title)}</h2><p>${esc(module.description)}</p>
-      ${lessonList(lessons)}
-      ${button(routeTo("laboratorio", project.id), project.title, "button--plain")}
-    </section>`;
-  }).join("");
+  const plan = studyPlan(catalog, state, trackId);
+  const { track, module: activeModule, lesson: recommended } = plan;
+  return `<div class="catalog-screen">
+    <header class="day-header">
+      <div><h1>${esc(track.title)}</h1><p>${esc(track.description)}</p></div>
+      ${trackSelector("cursos", track.id)}
+    </header>
+    <div class="module-path">${track.modules.map(module => {
+      const lessons = module.lessons.map(id => catalog.lessons.find(lesson => lesson.id === id));
+      const project = catalog.projects.find(item => item.id === module.project);
+      const done = lessons.filter(lesson => state.completed.includes(lesson.id)).length;
+      return `<details class="path-module" ${module === activeModule ? "open" : ""}>
+        <summary>
+          <span class="path-module-code">${esc(module.id.toUpperCase())}</span>
+          <span class="path-copy"><strong>${esc(module.title)}</strong><small>${done}/${lessons.length} aulas · 1 laboratório</small></span>
+          <span class="path-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="path-module-body"><p>${esc(module.description)}</p>
+          ${pathLessonList(lessons, recommended?.id)}
+          ${button(routeTo("laboratorio", project.id), project.title, "button--plain", true)}
+        </div>
+      </details>`;
+    }).join("")}</div>
+    <div class="catalog-footer">${button(routeTo("laboratorio"), "Ver todos os laboratórios", "button--subtle", true)}</div>
+  </div>`;
 }
 
 function codeBlock(code, label = "Python") {
@@ -454,6 +511,70 @@ function lessonPage(lesson) {
   </div>`;
 }
 
+function storePractice(run) {
+  practiceRun = run;
+  try {
+    sessionStorage.setItem(practiceSessionKey, JSON.stringify(run));
+  } catch {
+    // The results of each response are saved in the study state regardless of session storage.
+  }
+}
+
+function startPractice(trackId) {
+  if (!practiceRun || practiceRun.index === practiceRun.queue.length) {
+    const queue = quickPracticeQueue(catalog, state, trackId);
+    storePractice({ queue, index: 0, results: {} });
+  }
+  if (location.hash === routeTo("sessao")) render({ focus: true });
+  else location.hash = routeTo("sessao");
+}
+
+function quickPracticePage() {
+  if (!practiceRun) storePractice({ queue: quickPracticeQueue(catalog, state), index: 0, results: {} });
+  const { queue, index, results } = practiceRun;
+  const done = index === queue.length;
+  const correct = Object.values(results).filter(Boolean).length;
+  const id = queue[index];
+  const lesson = catalog.lessons.find(item => item.exercises.some(exercise => exercise.id === id));
+  const exercise = lesson?.exercises.find(item => item.id === id);
+  const checked = Object.hasOwn(results, id);
+  const step = Math.min(index + 1, queue.length);
+  const plan = studyPlan(catalog, state);
+
+  return `<div class="guide practice-session" data-practice-run>
+    <header class="guide-header">
+      <div class="guide-topline">
+        <a class="guide-exit" href="${routeTo("praticar")}">${icon("back")} <span>Praticar</span></a>
+        <div class="guide-id"><strong>Prática rápida</strong>${lesson ? `<span>${esc(lesson.title)}</span>` : ""}</div>
+        <a class="guide-reference" href="${routeTo("hoje", plan.track.id)}">${icon("home")} <span>Hoje</span></a>
+      </div>
+      <div class="guide-progress" role="progressbar" aria-label="Progresso da prática" aria-valuemin="0"
+        aria-valuemax="${queue.length}" aria-valuenow="${step}">
+        ${queue.map((item, order) => `<span class="guide-segment${order < index ? " done" : order === index ? " current" : ""}" aria-hidden="true"></span>`).join("")}
+      </div>
+      <div class="guide-step-label"><span>${done ? "Sessão concluída" : `Desafio ${step} de ${queue.length}`}</span></div>
+    </header>
+    <div class="guide-stage">
+      ${done ? `<section class="guide-card guide-recap">
+        <div class="guide-recap-icon">${icon("target")}</div><h1>Prática concluída</h1>
+        <dl class="guide-score"><div><dt>Acertos</dt><dd>${correct} de ${queue.length}</dd></div>
+          <div><dt>Para revisar</dt><dd>${queue.length - correct}</dd></div></dl>
+        <p>${correct === queue.length ? "Seu progresso foi salvo. Você pode voltar à aula." : "Os desafios que pedem reforço voltaram para a fila de revisão."}</p>
+        </section>` : `<section class="guide-card guide-challenge">
+        <h1>${exerciseLabels[exercise.type]}</h1>${exerciseForm(exercise, index, true)}
+        ${checked ? '<p class="feedback" data-guide-previous>Resposta já registrada. Você pode tentar de novo ou avançar.</p>' : ""}
+      </section>`}
+    </div>
+    <footer class="guide-footer"><div class="guide-primary">
+      ${done ? button(routeTo("hoje", plan.track.id), "Voltar ao estudo", "", true) : `
+        <button type="submit" class="button" form="guide-exercise" data-guide-check>Conferir resposta</button>
+        <button type="button" class="button" data-practice-next data-guide-advance ${checked && results[id] ? "" : "hidden"}>Continuar ${icon("arrow")}</button>
+        <button type="button" class="button button--plain guide-defer" data-practice-next data-guide-defer
+          ${checked && !results[id] ? "" : "hidden"}>Revisar depois</button>`}
+    </div></footer>
+  </div>`;
+}
+
 function practice(id) {
   const list = catalog.lessons.flatMap(lesson => lesson.exercises);
   const exercise = list.find(item => item.id === id);
@@ -471,19 +592,22 @@ function practice(id) {
   const filters = `<nav class="toolbar practice-filters" aria-label="Filtrar exercícios por trilha">
     ${[["", "Todas"], ...published.map(item => [item.id, item.title])].map(([key, label]) =>
       `<a class="button ${(track?.id ?? "") === key ? "" : "button--plain"}"
-        href="${routeTo("praticar", key)}"${(track?.id ?? "") === key ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
+        href="${routeTo("praticar", key || "todas")}"${(track?.id ?? "") === key ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
     </nav>`;
   const review = errors.length ? `<div class="grid">${errors.map(item => `<article class="card">
     <h3>${esc(item.skill)}</h3><p>${esc(item.prompt)}</p>
     ${button(routeTo("praticar", item.id), "Refazer exercício", "button--plain")}
   </article>`).join("")}</div>` : '<p class="muted">Sem erros pendentes. Os exercícios que pedirem revisão vão aparecer aqui.</p>';
 
-  return heading("Praticar", "Refaça questões ou escolha uma habilidade para recuperar de memória.") +
+  const plan = studyPlan(catalog, state, track?.id);
+  return heading("Praticar", "Revise o que pede reforço ou escolha uma habilidade.") +
+    `<div class="practice-landing"><div><h2>Prática rápida</h2><p>Três desafios guiados, começando pelas suas dificuldades.</p></div>
+     ${practiceButton(plan.track.id, "")}</div>` +
     section("Para revisar", review) +
-    section("Por habilidade", filters + `<div class="module"><ul class="lesson-list">${visible.map(item =>
+    `<details class="practice-library"${id ? " open" : ""}><summary>Escolher por habilidade</summary>${filters}<ul class="lesson-list">${visible.map(item =>
       `<li><a class="lesson-link" href="${routeTo("praticar", item.id)}">
         ${icon("target")}<span>${esc(item.skill)}</span><span class="duration">${exerciseLabels[item.type]}</span>
-      </a></li>`).join("")}</ul></div>`);
+      </a></li>`).join("")}</ul></details>`;
 }
 
 function projectCards(projects = catalog.projects) {
@@ -581,14 +705,15 @@ function render({ focus = false } = {}) {
   }
   const lesson = catalog.lessons.find(item => item.id === id);
   const guided = page === "aula" && !!lesson;
-  document.body.classList.toggle("is-guide", guided);
-  const navPage = ["aula", "material"].includes(page) ? "cursos" : page;
+  document.body.classList.toggle("is-guide", guided || page === "sessao");
+  const navPage = ["aula", "material"].includes(page) ? "cursos" : page === "hoje" ? "" : page === "sessao" ? "praticar" : page;
   const active = navigation.find(([key]) => key === navPage);
   nav.innerHTML = `<ul class="nav-list">${navigation.map(([key, label, symbol]) =>
-    `<li><a class="nav-link" href="${routeTo(key)}"${key === navPage ? ' aria-current="page"' : ""}>
+    `<li class="${key === "laboratorio" ? "desktop-nav-item" : ""}"><a class="nav-link" href="${routeTo(key)}"${key === navPage ? ' aria-current="page"' : ""}>
       ${icon(symbol)}<span>${label}</span></a></li>`).join("")}</ul>`;
-  document.querySelector("#breadcrumb").textContent = lesson && page === "aula" ? `Cursos / ${trackForLesson(lesson.id).title}` : active?.[1] ?? "LearnUP";
-  const pages = { "": home, cursos: courses, praticar: practice, laboratorio: lab, progresso: progressPage };
+  document.querySelector("#breadcrumb").textContent = lesson && page === "aula" ? `Trilhas / ${trackForLesson(lesson.id).title}` : active?.[1] ?? "LearnUP";
+  const pages = { "": home, hoje: home, cursos: courses, praticar: practice, sessao: quickPracticePage,
+    laboratorio: lab, progresso: progressPage };
   if (guided) {
     if (state.lastLesson !== lesson.id) save({ ...state, lastLesson: lesson.id });
     main.innerHTML = guidePage(lesson);
@@ -624,6 +749,9 @@ function feedback(form, message, result = "") {
 function updateGuideAnswer(form, correct) {
   const guide = form.closest(".guide");
   if (!guide) return;
+  if (guide.hasAttribute("data-practice-run")) {
+    storePractice({ ...practiceRun, results: { ...practiceRun.results, [form.dataset.exercise]: correct } });
+  }
   form.querySelector("[data-guide-previous]")?.setAttribute("hidden", "");
   form.querySelector("[data-choice-result]")?.removeAttribute("data-choice-result");
   const selected = form.querySelector('input[type="radio"]:checked')?.closest(".option");
@@ -813,6 +941,18 @@ async function copyCode(button) {
 main.addEventListener("click", async event => {
   const control = event.target.closest("button");
   if (!control) return;
+  if (control.hasAttribute("data-start-practice")) {
+    startPractice(control.dataset.startPractice);
+    return;
+  }
+  if (control.hasAttribute("data-practice-next")) {
+    const id = practiceRun?.queue[practiceRun.index];
+    if (id && Object.hasOwn(practiceRun.results, id)) {
+      storePractice({ ...practiceRun, index: practiceRun.index + 1 });
+      render({ focus: true });
+    }
+    return;
+  }
   if (control.hasAttribute("data-guide-step") || control.hasAttribute("data-guide-finish")) {
     const lessonId = control.closest("[data-guide-lesson]").dataset.guideLesson;
     const lesson = catalog.lessons.find(item => item.id === lessonId);
@@ -940,6 +1080,11 @@ async function start() {
   } catch {
     localReadFailed = true;
     tell("Não foi possível ler o progresso local. Você pode restaurar um backup em Progresso.");
+  }
+  try {
+    practiceRun = validatePracticeRun(JSON.parse(sessionStorage.getItem(practiceSessionKey)), catalog);
+  } catch {
+    practiceRun = null;
   }
   setTheme();
   render();
