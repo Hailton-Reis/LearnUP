@@ -19,7 +19,7 @@ Abra http://localhost:3000/ no navegador. O validador confere IDs, pré-requisit
 
 O progresso e o tema são locais à origem e ao navegador. Em **Progresso**, exporte um JSON para trocar de dispositivo ou fazer backup. A importação oferece mesclar ou substituir após validar o arquivo. Downloads e referências são servidos com caminhos compatíveis com Pages.
 
-Para publicação estática, a raiz do artefato deve conter o conteúdo de `web/`, com `index.html` no topo. As rotas usam hash e os recursos do site usam caminhos relativos. Confirme o plano e a visibilidade no GitHub Pages antes de habilitar a publicação.
+O workflow [Publicar LearnUP no GitHub Pages](.github/workflows/pages.yml) valida o currículo e envia somente `web/`. No repositório **Hailton-Reis/LearnUP**, use **Settings → Pages → Build and deployment → GitHub Actions**. O plano da conta precisa oferecer Pages para repositórios privados. O site de estudo é público, enquanto a visibilidade do repositório permanece privada. Se houver uma regra de branches no ambiente `github-pages`, autorize `web/mvp`. O link publicado aparece em **Settings → Pages** e na execução do workflow.
 
 ## Aplicativo Android anterior
 
